@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- App-Theme auf Basis von Material 3. DynamicColors.DayNight liefert
+         Material You (dynamische Farben ab Android 12+) und den automatischen
+         Hell-/Dunkel-Wechsel – wie zuvor in FoodioTheme (Compose). -->
+    <style name="Theme.Foodio" parent="Theme.Material3.DynamicColors.DayNight.NoActionBar" />
+</resources>

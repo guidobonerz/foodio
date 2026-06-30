@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dunkelmodus wird von Theme.Material3.*.DayNight automatisch gewählt;
+         dieser Eintrag hält das Theme im values-night-Bucket konsistent. -->
+    <style name="Theme.Foodio" parent="Theme.Material3.DynamicColors.DayNight.NoActionBar" />
+</resources>

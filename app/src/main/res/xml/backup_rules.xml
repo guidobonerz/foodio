@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Regeln für Android Auto-Backup. Die App nutzt zusätzlich ein eigenes
+   ZIP-Backup (siehe docs/backup-import.md); diese Datei steuert nur das
+   plattformseitige Cloud-Backup.
+-->
+<full-backup-content>
+    <include domain="file" path="." />
+</full-backup-content>

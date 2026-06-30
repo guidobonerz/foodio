@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">foodio</string>
+
+    <!-- Aktionen -->
+    <string name="action_add_item">Artikel hinzufügen</string>
+    <string name="action_clear_done">Erledigte entfernen</string>
+    <string name="action_delete">Löschen</string>
+    <string name="action_back">Zurück</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_add">Hinzufügen</string>
+    <string name="action_close">Schließen</string>
+
+    <!-- Löschen bestätigen -->
+    <string name="confirm_delete_title">Löschen?</string>
+    <string name="confirm_delete_named">„%1$s" wirklich löschen?</string>
+    <string name="confirm_clear_done">Alle erledigten Artikel entfernen?</string>
+
+    <!-- Liste -->
+    <string name="section_done">Erledigt</string>
+    <string name="item_unnamed">(ohne Namen)</string>
+    <string name="empty_title">Deine Liste ist leer</string>
+    <string name="empty_subtitle">Tippe auf das Plus, um den ersten Artikel hinzuzufügen.</string>
+
+    <!-- Bearbeiten -->
+    <string name="title_new_item">Neuer Artikel</string>
+    <string name="title_edit_item">Artikel bearbeiten</string>
+    <string name="field_name">Name</string>
+    <string name="field_quantity">Menge</string>
+    <string name="field_unit">Einheit</string>
+    <string name="field_condition">Zustand</string>
+    <string name="field_stage">Etappe</string>
+    <string name="stage_none">Keine Etappe (Rezept)</string>
+    <string name="field_alternatives">Alternativen</string>
+    <string name="field_alternatives_hint">Alternative Zutaten durch Komma trennen (z. B. Margarine, Pflanzenöl). Die Zutat gilt beim Übernehmen auch als vorhanden, wenn der Vorrat eine Alternative führt.</string>
+    <string name="recipe_alternatives_label">oder: %1$s</string>
+    <string name="field_shop">Shop</string>
+    <string name="field_new_shop">Neuer Shop</string>
+    <string name="shop_none">Kein Shop</string>
+
+    <!-- Navigation -->
+    <string name="nav_shopping">Einkauf</string>
+    <string name="nav_recipes">Rezepte</string>
+    <string name="nav_pantry">Vorrat</string>
+    <string name="nav_portal">Kochportal</string>
+
+    <!-- Rezepte -->
+    <string name="recipes_title">Rezepte</string>
+    <string name="tab_recipe">Rezept</string>
+    <string name="tab_preparation">Zubereitung</string>
+    <string name="action_add_recipe">Rezept hinzufügen</string>
+    <string name="action_edit">Bearbeiten</string>
+    <string name="action_print">Drucken / als PDF</string>
+    <string name="action_export_recipes">Rezepte exportieren (JSON)</string>
+    <string name="action_import_recipes">Rezepte importieren (JSON)</string>
+    <string name="action_scan_qr">Rezept per QR-Code scannen</string>
+    <string name="scan_qr_prompt">Rezept-QR-Code scannen</string>
+    <string name="export_done">Rezepte exportiert</string>
+    <string name="import_done">%1$d Rezepte importiert</string>
+    <string name="import_done_skipped">%1$d importiert, %2$d Duplikate übersprungen</string>
+    <string name="import_error">Import/Export fehlgeschlagen</string>
+    <string name="title_new_recipe">Neues Rezept</string>
+    <string name="title_edit_recipe">Rezept bearbeiten</string>
+    <string name="recipe_unnamed">(ohne Titel)</string>
+    <string name="field_recipe_title">Titel</string>
+    <string name="error_recipe_title_required">Bitte einen Titel eingeben</string>
+    <string name="field_recipe_steps">Zubereitung</string>
+    <string name="action_bold">Fett</string>
+    <string name="action_italic">Kursiv</string>
+    <string name="action_underline">Unterstrichen</string>
+    <string name="action_list_bulleted">Aufzählung</string>
+    <string name="action_list_numbered">Nummerierte Liste</string>
+    <string name="field_recipe_servings">Portionen</string>
+    <string name="recipe_portions_label">Portionen</string>
+    <string name="recipe_base_servings">Originalrezept: %1$d Portionen</string>
+    <string name="recipe_difficulty">Schwierigkeit</string>
+    <string name="recipe_prep_time">Zubereitungszeit</string>
+    <string name="recipe_meta">%1$s: %2$s</string>
+    <string name="action_decrease">Weniger</string>
+    <string name="action_increase">Mehr</string>
+    <string name="section_ingredients">Zutaten</string>
+    <string name="field_ingredient_name">Zutat</string>
+    <string name="action_add_ingredient">Zutat hinzufügen</string>
+    <string name="title_new_ingredient">Neue Zutat</string>
+    <string name="title_edit_ingredient">Zutat bearbeiten</string>
+    <string name="recipe_no_ingredients">Keine Zutaten</string>
+    <string name="recipe_no_steps">Keine Zubereitung hinterlegt.</string>
+    <string name="recipe_open_source">Originalrezept ansehen</string>
+    <string name="action_show_qr">Per QR-Code übertragen</string>
+    <string name="recipe_qr_hint">Auf dem anderen Gerät in der Rezeptliste auf das Scan-Symbol tippen und diesen Code scannen.</string>
+    <string name="recipe_qr_too_large">Dieses Rezept ist zu groß für einen QR-Code. Bitte den JSON-Export nutzen.</string>
+    <string name="action_add_stage">Etappe hinzufügen</string>
+    <string name="action_move_up">Nach oben</string>
+    <string name="action_move_down">Nach unten</string>
+    <string name="title_new_stage">Neue Etappe</string>
+    <string name="title_edit_stage">Etappe bearbeiten</string>
+    <string name="field_stage_title">Titel der Etappe</string>
+    <string name="error_stage_title_required">Bitte einen Titel eingeben</string>
+    <string name="field_stage_duration">Warte-/Ruhezeit (optional)</string>
+    <string name="field_stage_duration_hint">z. B. „8–12 Stunden gehen lassen" oder „über Nacht".</string>
+    <string name="stage_duration_label">⏱ %1$s</string>
+    <string name="stage_unnamed">(Etappe ohne Titel)</string>
+    <string name="recipes_empty_title">Noch keine Rezepte</string>
+    <string name="recipes_empty_subtitle">Tippe auf das Plus, um dein erstes Rezept anzulegen.</string>
+
+    <!-- Zutaten übernehmen -->
+    <string name="action_transfer_to_list">Auf die Einkaufsliste</string>
+    <string name="transfer_title">Zutaten übernehmen</string>
+    <string name="transfer_subtitle">Wähle, was auf die Einkaufsliste soll. Was du laut Vorrat schon zu Hause hast, ist bereits abgewählt.</string>
+    <string name="transfer_in_pantry">im Vorrat vorhanden</string>
+    <string name="transfer_done_generic">Zur Einkaufsliste hinzugefügt</string>
+    <string name="action_confirm">Übernehmen</string>
+    <string name="action_cancel">Abbrechen</string>
+
+    <!-- Vorrat zu Hause -->
+    <string name="pantry_title">Vorrat zu Hause</string>
+    <string name="action_add_pantry">Eintrag hinzufügen</string>
+    <string name="title_new_pantry">Neuer Eintrag</string>
+    <string name="title_edit_pantry">Eintrag bearbeiten</string>
+    <string name="pantry_empty_title">Vorrat ist leer</string>
+    <string name="pantry_empty_subtitle">Füge Dinge hinzu, die du zu Hause hast (z. B. Salz, Öl, Mehl). Sie kommen beim Übernehmen aus Rezepten nicht auf die Einkaufsliste.</string>
+
+    <!-- Kochportal (chefkoch.de) -->
+    <string name="portal_title">Kochportal</string>
+    <string name="portal_search_hint">Rezept suchen</string>
+    <string name="portal_action_search">Suchen</string>
+    <string name="portal_action_import">Rezept übernehmen</string>
+    <string name="portal_start_title">Rezepte aus Kochportalen</string>
+    <string name="portal_start_subtitle">Gib oben einen Suchbegriff ein, um Rezepte zu finden und in deine Sammlung zu übernehmen.</string>
+    <string name="portal_no_results_title">Keine Treffer</string>
+    <string name="portal_no_results_subtitle">Versuche es mit einem anderen Suchbegriff.</string>
+    <string name="portal_error_network">Keine Verbindung zum Kochportal. Bitte prüfe deine Internetverbindung und versuche es erneut.</string>
+    <string name="portal_partial_error">Einige Quellen waren nicht erreichbar. Es werden nur Teilergebnisse angezeigt.</string>
+    <string name="portal_rating">★ %1$.1f (%2$d)</string>
+
+    <!-- Kochportal: Quellen -->
+    <string name="source_chefkoch">Chefkoch</string>
+    <string name="source_bella_cucina">Bella Cucina</string>
+    <string name="source_kochbar">Kochbar</string>
+    <string name="source_daskochrezept">DasKochrezept</string>
+    <string name="source_essen_und_trinken">Essen &amp; Trinken</string>
+    <string name="source_marcelpaa">Marcel Paa</string>
+    <string name="source_rezeptwelt">Rezeptwelt</string>
+    <string name="source_experimental">experimentell</string>
+    <string name="source_login_required">Login nötig</string>
+
+    <!-- Kochportal: Filter -->
+    <string name="portal_action_filter">Filter</string>
+    <string name="filter_sheet_title">Filter</string>
+    <string name="filter_reset">Zurücksetzen</string>
+    <string name="filter_apply">Anwenden</string>
+    <string name="filter_besteffort_hint">Zeit und Schwierigkeit fließen nur als Suchbegriff ein – die Portale liefern dazu keine festen Angaben.</string>
+    <string name="filter_sources">Portale</string>
+    <string name="filter_diet">Ernährung</string>
+    <string name="diet_any">Egal</string>
+    <string name="diet_vegetarian">Vegetarisch</string>
+    <string name="diet_vegan">Vegan</string>
+    <string name="filter_time">Zeit</string>
+    <string name="time_any">Egal</string>
+    <string name="time_15">≤ 15 Min.</string>
+    <string name="time_30">≤ 30 Min.</string>
+    <string name="time_60">≤ 60 Min.</string>
+    <string name="filter_difficulty">Schwierigkeit</string>
+    <string name="difficulty_any">Egal</string>
+    <string name="difficulty_easy">Einfach</string>
+    <string name="difficulty_medium">Mittel</string>
+    <string name="difficulty_hard">Schwer</string>
+    <string name="filter_rating">Bewertung</string>
+    <string name="rating_any">Egal</string>
+    <string name="rating_min3">≥ 3★</string>
+    <string name="rating_min4">≥ 4★</string>
+    <string name="rating_min45">≥ 4,5★</string>
+</resources>
