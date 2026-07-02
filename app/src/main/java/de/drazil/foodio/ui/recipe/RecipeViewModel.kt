@@ -206,10 +206,8 @@ class RecipeViewModel(
         val swapWith = if (up) idx - 1 else idx + 1
         if (idx < 0 || swapWith !in stages.indices) return@launch
         stages[idx] = stages[swapWith].also { stages[swapWith] = stages[idx] }
-        stages.forEachIndexed { i, stage ->
-            stage.position = i
-            repo.upsertStage(recipe, stage)
-        }
+        stages.forEachIndexed { i, stage -> stage.position = i }
+        repo.upsertStages(recipe, stages)
         repo.bumpRecipe(recipeId)
         bumpRevision()
     }

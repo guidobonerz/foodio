@@ -126,7 +126,9 @@ object BellaCucinaParser {
         if (ing.name.isNotBlank()) out.add(ing)
     }
 
-    private fun wordCount(line: String): Int = line.split(Regex("\\s+")).count { it.isNotBlank() }
+    private fun wordCount(line: String): Int = line.split(WHITESPACE).count { it.isNotBlank() }
+
+    private val WHITESPACE = Regex("""\s+""")
 
     private const val DEFAULT_SERVINGS = 4
     private const val MAX_STEPS = 6000

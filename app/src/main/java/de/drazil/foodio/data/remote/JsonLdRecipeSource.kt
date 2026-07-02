@@ -5,7 +5,6 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.Base64
-import java.util.concurrent.TimeUnit
 
 /**
  * Gemeinsame [RecipeSource]-Basis für SEO-getriebene Rezeptseiten, die ihre
@@ -20,7 +19,7 @@ import java.util.concurrent.TimeUnit
  * wie bei [BellaCucinaSource] – Base64-URL-kodiert als Rezept-`id` transportiert.
  */
 abstract class JsonLdRecipeSource(
-    private val client: OkHttpClient = defaultClient(),
+    private val client: OkHttpClient = Http.client,
 ) : RecipeSource {
 
     override val enabled: Boolean = true
@@ -78,7 +77,7 @@ abstract class JsonLdRecipeSource(
         }
 
     private fun request(url: String): Request =
-        Request.Builder().url(url).header("User-Agent", USER_AGENT).build()
+        Request.Builder().url(url).header("User-Agent", Http.USER_AGENT).build()
 
     private fun encodeUrl(url: String): String =
         Base64.getUrlEncoder().withoutPadding().encodeToString(url.toByteArray(Charsets.UTF_8))
@@ -90,11 +89,5 @@ abstract class JsonLdRecipeSource(
         // Obergrenze der Treffer pro Suche – die Detailseiten werden erst beim
         // Öffnen geladen, hier wird nur die Trefferliste begrenzt.
         private const val SEARCH_LIMIT = 20
-        private const val USER_AGENT = "Mozilla/5.0 (Linux; Android 16) Foodio/0.1 (recipe import)"
-
-        private fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
-            .build()
     }
 }

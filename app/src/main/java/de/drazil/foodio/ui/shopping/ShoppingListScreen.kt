@@ -48,7 +48,6 @@ import de.drazil.foodio.ui.theme.Dimens
 fun ShoppingListScreen(
     onAddItem: () -> Unit,
     onEditItem: (Long) -> Unit,
-    bottomBar: @Composable () -> Unit,
     viewModel: ShoppingViewModel = viewModel(factory = ShoppingViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -56,7 +55,6 @@ fun ShoppingListScreen(
     var confirmClear by remember { mutableStateOf(false) }
     FoodioScaffold(
         title = stringResource(R.string.app_name),
-        bottomBar = bottomBar,
         actions = {
             if (state.doneItems.isNotEmpty()) {
                 IconButton(onClick = { confirmClear = true }) {

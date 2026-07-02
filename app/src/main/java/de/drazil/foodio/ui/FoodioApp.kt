@@ -1,11 +1,18 @@
 package de.drazil.foodio.ui
 
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -69,14 +76,38 @@ object Dest {
 @Composable
 fun FoodioApp() {
     val navController = rememberNavController()
-    val bottomBar: @Composable () -> Unit = { FoodioBottomBar(navController) }
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
 
-    NavHost(navController = navController, startDestination = Dest.SHOPPING) {
+    // Eine einzige, persistente Bottom-Bar auf App-Ebene: Beim Wechsel zwischen
+    // Modulen wird nur der NavHost-Inhalt getauscht, die Leiste bleibt stehen
+    // und der Auswahl-Indikator gleitet, statt bei jedem Screen neu aufzuflashen.
+    Scaffold(
+        contentWindowInsets = WindowInsets(0),
+        bottomBar = {
+            if (currentRoute in Dest.topLevel) {
+                FoodioBottomBar(navController, currentRoute)
+            }
+        },
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = Dest.SHOPPING,
+            // Ohne explizite Angabe blendet der NavHost 700 ms lang über –
+            // dadurch fühlte sich jeder Modulwechsel träge an. Screens sollen
+            // sofort umschalten, daher keinerlei Übergangsanimation.
+            enterTransition = { EnterTransition.None },
+            exitTransition = { ExitTransition.None },
+            popEnterTransition = { EnterTransition.None },
+            popExitTransition = { ExitTransition.None },
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding),
+        ) {
         composable(Dest.SHOPPING) {
             ShoppingListScreen(
                 onAddItem = { navController.navigate(Dest.itemEdit(0L)) },
                 onEditItem = { id -> navController.navigate(Dest.itemEdit(id)) },
-                bottomBar = bottomBar,
             )
         }
         composable(Dest.ITEM_EDIT, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
@@ -90,7 +121,6 @@ fun FoodioApp() {
             RecipeListScreen(
                 onAddRecipe = { navController.navigate(Dest.recipeEdit(0L)) },
                 onOpenRecipe = { id -> navController.navigate(Dest.recipeDetail(id)) },
-                bottomBar = bottomBar,
             )
         }
         composable(Dest.RECIPE_DETAIL, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
@@ -166,7 +196,6 @@ fun FoodioApp() {
             PantryListScreen(
                 onAdd = { navController.navigate(Dest.pantryEdit(0L)) },
                 onEdit = { id -> navController.navigate(Dest.pantryEdit(id)) },
-                bottomBar = bottomBar,
             )
         }
         composable(Dest.PANTRY_EDIT, arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
@@ -179,7 +208,6 @@ fun FoodioApp() {
         composable(Dest.PORTAL) {
             PortalSearchScreen(
                 onOpenRecipe = { source, id -> navController.navigate(Dest.portalDetail(source, id)) },
-                bottomBar = bottomBar,
             )
         }
         composable(
@@ -202,22 +230,23 @@ fun FoodioApp() {
                 },
             )
         }
+        }
     }
 }
 
-@Composable
-private fun FoodioBottomBar(navController: NavHostController) {
-    val entries = listOf(
-        Triple(Dest.SHOPPING, R.drawable.ic_shopping_cart, R.string.nav_shopping),
-        Triple(Dest.RECIPES, R.drawable.ic_menu_book, R.string.nav_recipes),
-        Triple(Dest.PANTRY, R.drawable.ic_kitchen, R.string.nav_pantry),
-        Triple(Dest.PORTAL, R.drawable.ic_explore, R.string.nav_portal),
-    )
-    val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route
+// Konstante Einträge der Bottom-Bar – außerhalb des Composables, damit die
+// Liste nicht bei jeder Recomposition neu gebaut wird.
+private val bottomBarEntries = listOf(
+    Triple(Dest.SHOPPING, R.drawable.ic_shopping_cart, R.string.nav_shopping),
+    Triple(Dest.RECIPES, R.drawable.ic_menu_book, R.string.nav_recipes),
+    Triple(Dest.PANTRY, R.drawable.ic_kitchen, R.string.nav_pantry),
+    Triple(Dest.PORTAL, R.drawable.ic_explore, R.string.nav_portal),
+)
 
+@Composable
+private fun FoodioBottomBar(navController: NavHostController, currentRoute: String?) {
     NavigationBar {
-        entries.forEach { (route, icon, label) ->
+        bottomBarEntries.forEach { (route, icon, label) ->
             NavigationBarItem(
                 selected = currentRoute == route,
                 onClick = {

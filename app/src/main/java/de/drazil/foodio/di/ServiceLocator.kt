@@ -7,6 +7,7 @@ import de.drazil.foodio.data.remote.ChefkochSource
 import de.drazil.foodio.data.remote.DasKochrezeptSource
 import de.drazil.foodio.data.remote.EssenUndTrinkenSource
 import de.drazil.foodio.data.remote.KochbarSource
+import de.drazil.foodio.data.remote.KuechengoetterSource
 import de.drazil.foodio.data.remote.MarcelPaaSource
 import de.drazil.foodio.data.remote.RezeptweltSource
 import de.drazil.foodio.data.repository.CookingPortalRepository
@@ -51,6 +52,7 @@ object ServiceLocator {
                 DasKochrezeptSource(),
                 EssenUndTrinkenSource(),
                 MarcelPaaSource(),
+                KuechengoetterSource(),
                 RezeptweltSource(),
             ),
             recipeRepository = recipeRepository,

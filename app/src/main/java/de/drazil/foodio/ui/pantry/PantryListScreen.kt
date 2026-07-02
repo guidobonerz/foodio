@@ -40,14 +40,12 @@ import de.drazil.foodio.ui.theme.Dimens
 fun PantryListScreen(
     onAdd: () -> Unit,
     onEdit: (Long) -> Unit,
-    bottomBar: @Composable () -> Unit,
     viewModel: PantryViewModel = viewModel(factory = PantryViewModel.Factory),
 ) {
     val items by viewModel.items.collectAsStateWithLifecycle()
     var pendingDelete by remember { mutableStateOf<PantryItem?>(null) }
     FoodioScaffold(
         title = stringResource(R.string.pantry_title),
-        bottomBar = bottomBar,
         floatingActionButton = {
             FoodioFab(
                 onClick = onAdd,

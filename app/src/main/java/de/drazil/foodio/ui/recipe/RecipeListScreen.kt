@@ -49,6 +49,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
+import de.drazil.foodio.PortraitCaptureActivity
 import de.drazil.foodio.R
 import de.drazil.foodio.data.model.Recipe
 import de.drazil.foodio.data.remote.HtmlText
@@ -70,7 +71,6 @@ import kotlinx.coroutines.launch
 fun RecipeListScreen(
     onAddRecipe: () -> Unit,
     onOpenRecipe: (Long) -> Unit,
-    bottomBar: @Composable () -> Unit,
     viewModel: RecipeViewModel = viewModel(factory = RecipeViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -130,7 +130,6 @@ fun RecipeListScreen(
 
     FoodioScaffold(
         title = stringResource(R.string.recipes_title),
-        bottomBar = bottomBar,
         snackbarHostState = snackbar,
         actions = {
             IconButton(onClick = {
@@ -139,7 +138,9 @@ fun RecipeListScreen(
                         setDesiredBarcodeFormats(ScanOptions.QR_CODE)
                         setPrompt(context.getString(R.string.scan_qr_prompt))
                         setBeepEnabled(false)
-                        setOrientationLocked(false)
+                        // Scanner im Hochformat (die Standard-CaptureActivity
+                        // der Bibliothek wäre Querformat).
+                        setCaptureActivity(PortraitCaptureActivity::class.java)
                     },
                 )
             }) {
@@ -277,8 +278,11 @@ private fun RecipeRow(recipe: Recipe, onClick: () -> Unit, onShowQr: () -> Unit,
                 style = MaterialTheme.typography.bodyLarge,
             )
             if (recipe.steps.isNotBlank()) {
+                // Regex-lastiges Klartext-Aufbereiten nur bei geänderten Schritten,
+                // nicht bei jeder Recomposition der Zeile.
+                val preview = remember(recipe.steps) { HtmlText.stripHtml(recipe.steps) }
                 Text(
-                    text = HtmlText.stripHtml(recipe.steps),
+                    text = preview,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,

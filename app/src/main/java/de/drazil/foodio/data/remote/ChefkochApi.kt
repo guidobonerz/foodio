@@ -6,7 +6,6 @@ import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.net.URLEncoder
-import java.util.concurrent.TimeUnit
 
 /**
  * Dünner Client für die inoffizielle chefkoch.de-JSON-API. Kapselt OkHttp und
@@ -19,7 +18,7 @@ import java.util.concurrent.TimeUnit
  * Format um, muss nur diese Schicht + die DTOs angepasst werden.
  */
 class ChefkochApi(
-    private val client: OkHttpClient = defaultClient(),
+    private val client: OkHttpClient = Http.client,
     private val json: Json = Json { ignoreUnknownKeys = true },
 ) {
 
@@ -57,20 +56,11 @@ class ChefkochApi(
     private fun request(url: String): Request =
         Request.Builder()
             .url(url)
-            .header("User-Agent", USER_AGENT)
+            .header("User-Agent", Http.USER_AGENT)
             .header("Accept", "application/json")
             .build()
 
     companion object {
         private const val BASE_URL = "https://api.chefkoch.de/v2"
-
-        /** Mobiler User-Agent, damit die API wie für ihre eigene App antwortet. */
-        private const val USER_AGENT =
-            "Mozilla/5.0 (Linux; Android 16) Foodio/0.1 (recipe import)"
-
-        private fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
-            .build()
     }
 }

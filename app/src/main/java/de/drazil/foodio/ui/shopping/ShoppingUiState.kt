@@ -9,7 +9,9 @@ data class ShoppingUiState(
     val shops: List<Shop> = emptyList(),
     val loading: Boolean = true
 ) {
-    val openItems: List<ShoppingItem> get() = items.filter { !it.isDone }
-    val doneItems: List<ShoppingItem> get() = items.filter { it.isDone }
+    // Einmal beim Erzeugen des Zustands aufgeteilt (statt `get()`-Filter, der
+    // bei jedem Zugriff/jeder Recomposition die ganze Liste neu filtern würde).
+    val openItems: List<ShoppingItem> = items.filterNot { it.isDone }
+    val doneItems: List<ShoppingItem> = items.filter { it.isDone }
     val isEmpty: Boolean get() = items.isEmpty()
 }

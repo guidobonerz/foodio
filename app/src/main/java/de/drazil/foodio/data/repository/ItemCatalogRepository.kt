@@ -41,7 +41,7 @@ class ItemCatalogRepository(store: BoxStore) {
                 .map { it.trim() }
                 .filter { it.isNotBlank() }
                 .distinctBy { it.lowercase() }
-                .sortedBy { it.lowercase() }
+                .sortedWith(String.CASE_INSENSITIVE_ORDER)
                 .toList()
         }
 }

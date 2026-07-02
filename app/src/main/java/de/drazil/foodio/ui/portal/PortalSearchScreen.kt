@@ -55,6 +55,7 @@ import de.drazil.foodio.data.remote.Difficulty
 import de.drazil.foodio.data.remote.Diet
 import de.drazil.foodio.data.remote.EssenUndTrinkenSource
 import de.drazil.foodio.data.remote.KochbarSource
+import de.drazil.foodio.data.remote.KuechengoetterSource
 import de.drazil.foodio.data.remote.MarcelPaaSource
 import de.drazil.foodio.data.remote.MaxTime
 import de.drazil.foodio.data.remote.MinRating
@@ -72,7 +73,6 @@ import de.drazil.foodio.ui.theme.Dimens
 @Composable
 fun PortalSearchScreen(
     onOpenRecipe: (sourceId: String, id: String) -> Unit,
-    bottomBar: @Composable () -> Unit,
     viewModel: PortalViewModel = viewModel(factory = PortalViewModel.Factory),
 ) {
     val state by viewModel.search.collectAsStateWithLifecycle()
@@ -97,7 +97,6 @@ fun PortalSearchScreen(
 
     FoodioScaffold(
         title = stringResource(R.string.portal_title),
-        bottomBar = bottomBar,
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             SearchBar(
@@ -414,6 +413,7 @@ private fun sourceName(id: String): String = when (id) {
     DasKochrezeptSource.ID -> stringResource(R.string.source_daskochrezept)
     EssenUndTrinkenSource.ID -> stringResource(R.string.source_essen_und_trinken)
     MarcelPaaSource.ID -> stringResource(R.string.source_marcelpaa)
+    KuechengoetterSource.ID -> stringResource(R.string.source_kuechengoetter)
     RezeptweltSource.ID -> stringResource(R.string.source_rezeptwelt)
     else -> id
 }

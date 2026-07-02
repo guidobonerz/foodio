@@ -9,7 +9,6 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.net.URLEncoder
 import java.util.Base64
-import java.util.concurrent.TimeUnit
 
 /**
  * [RecipeSource] für bella-cucina.de. **Experimentell.** Die Seite ist eine
@@ -27,7 +26,7 @@ import java.util.concurrent.TimeUnit
  * Base64-URL-kodierte Seiten-URL (transportierbar als ein Pfadsegment).
  */
 class BellaCucinaSource(
-    private val client: OkHttpClient = defaultClient(),
+    private val client: OkHttpClient = Http.client,
 ) : RecipeSource {
 
     override val id: String = ID
@@ -102,7 +101,7 @@ class BellaCucinaSource(
         }
 
     private fun request(url: String): Request =
-        Request.Builder().url(url).header("User-Agent", USER_AGENT).build()
+        Request.Builder().url(url).header("User-Agent", Http.USER_AGENT).build()
 
     private fun encodeUrl(url: String): String =
         Base64.getUrlEncoder().withoutPadding().encodeToString(url.toByteArray(Charsets.UTF_8))
@@ -116,11 +115,5 @@ class BellaCucinaSource(
         // Obergrenze der Treffer, die wir per Detail-Abruf auf Zutaten prüfen
         // (jeder Kandidat = ein zusätzlicher HTTP-Request; bewusst begrenzt).
         private const val VERIFY_LIMIT = 12
-        private const val USER_AGENT = "Mozilla/5.0 (Linux; Android 16) Foodio/0.1 (recipe import)"
-
-        private fun defaultClient(): OkHttpClient = OkHttpClient.Builder()
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(15, TimeUnit.SECONDS)
-            .build()
     }
 }

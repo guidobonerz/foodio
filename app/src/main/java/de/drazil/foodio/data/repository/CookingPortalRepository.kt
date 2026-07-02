@@ -11,8 +11,10 @@ import de.drazil.foodio.data.remote.RemoteRecipe
 import de.drazil.foodio.data.remote.SearchOutcome
 import de.drazil.foodio.data.remote.SourceInfo
 import de.drazil.foodio.util.ImageStore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 
 /**
  * Registry + Aggregator des Kochportals: bündelt mehrere [RecipeSource]s, sucht
@@ -63,8 +65,10 @@ class CookingPortalRepository(
      * Importiert [remote] als neues lokales Rezept und gibt dessen ID zurück.
      * Das Bild wird – falls vorhanden – best effort über die Ursprungsquelle
      * geladen; schlägt das fehl, bleibt das Rezept ohne Bild bestehen.
+     * Läuft komplett auf dem IO-Dispatcher (die DB-Schreibzugriffe wären sonst
+     * auf dem Thread des Aufrufers – im ViewModel: Main).
      */
-    suspend fun import(context: Context, remote: RemoteRecipe): Long {
+    suspend fun import(context: Context, remote: RemoteRecipe): Long = withContext(Dispatchers.IO) {
         val recipe = Recipe(
             title = remote.title,
             steps = remote.steps,
@@ -73,16 +77,21 @@ class CookingPortalRepository(
             prepTime = remote.prepTime,
             sourceUrl = remote.sourceUrl,
         )
-        val recipeId = recipeRepository.upsertRecipe(recipe, remote.ingredients)
+        // Rezept, Etappen und Zutaten in einer Transaktion: schneller als viele
+        // Einzel-Transaktionen und nie ein halb importiertes Rezept.
+        recipeRepository.runInTx {
+            recipeRepository.upsertRecipe(recipe, remote.ingredients)
 
-        // Abgeleitete Etappen samt gruppierter Zutaten anlegen (Reihenfolge erhalten).
-        remote.stages.forEachIndexed { index, st ->
-            recipeRepository.addStageWithIngredients(
-                recipe = recipe,
-                stage = RecipeStage(title = st.title, steps = st.steps, position = index),
-                ingredients = st.ingredients,
-            )
+            // Abgeleitete Etappen samt gruppierter Zutaten anlegen (Reihenfolge erhalten).
+            remote.stages.forEachIndexed { index, st ->
+                recipeRepository.addStageWithIngredients(
+                    recipe = recipe,
+                    stage = RecipeStage(title = st.title, steps = st.steps, position = index),
+                    ingredients = st.ingredients,
+                )
+            }
         }
+        val recipeId = recipe.id
 
         remote.imageUrl?.let { url ->
             runCatching {
@@ -93,7 +102,7 @@ class CookingPortalRepository(
                 recipeRepository.upsertRecipeMetadata(recipe)
             }
         }
-        return recipeId
+        recipeId
     }
 
     private fun source(sourceId: String): RecipeSource =

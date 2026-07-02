@@ -84,15 +84,19 @@ class RecipeBackupManager(private val repo: RecipeRepository) {
                 prepTime = dto.prepTime,
                 sourceUrl = dto.sourceUrl,
             )
-            repo.upsertRecipe(recipe, dto.ingredients.map { it.toEntity() })
-            dto.stages.forEachIndexed { i, sdto ->
-                val stage = RecipeStage(
-                    title = sdto.title,
-                    steps = sdto.steps,
-                    duration = sdto.duration,
-                    position = i,
-                )
-                repo.addStageWithIngredients(recipe, stage, sdto.ingredients.map { it.toEntity() })
+            // Rezept samt Etappen/Zutaten in einer Transaktion (statt einer pro
+            // Teilschritt) – schneller und nie ein halb importiertes Rezept.
+            repo.runInTx {
+                repo.upsertRecipe(recipe, dto.ingredients.map { it.toEntity() })
+                dto.stages.forEachIndexed { i, sdto ->
+                    val stage = RecipeStage(
+                        title = sdto.title,
+                        steps = sdto.steps,
+                        duration = sdto.duration,
+                        position = i,
+                    )
+                    repo.addStageWithIngredients(recipe, stage, sdto.ingredients.map { it.toEntity() })
+                }
             }
             if (key != null) seen.add(key)
             imported++

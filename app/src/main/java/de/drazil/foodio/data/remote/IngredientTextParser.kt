@@ -20,13 +20,14 @@ object IngredientTextParser {
     private val DECIMAL = Regex("""^\d+(?:[.,]\d+)?$""")
     private val INT_WITH_UNICODE = Regex("""^(\d+)([½¼¾⅓⅔])$""")
     private val GLUED_UNIT = Regex("""^(\d+(?:[.,]\d+)?)([a-zA-ZäöüÄÖÜß.]+)$""")
+    private val WHITESPACE = Regex("""\s+""")
 
     private val UNICODE_FRACTIONS = mapOf(
         '½' to 0.5, '¼' to 0.25, '¾' to 0.75, '⅓' to 1.0 / 3.0, '⅔' to 2.0 / 3.0,
     )
 
     fun parse(raw: String): RecipeIngredient {
-        val tokens = raw.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.toMutableList()
+        val tokens = raw.trim().split(WHITESPACE).filter { it.isNotBlank() }.toMutableList()
         if (tokens.isEmpty()) {
             return RecipeIngredient(name = "", quantity = 1.0, unit = MeasurementUnit.STUECK.name)
         }

@@ -12,6 +12,9 @@ object HtmlText {
     private val TAG = Regex("<[^>]+>")
     private val NUMERIC = Regex("&#(\\d+);")
     private val HEX = Regex("&#[xX]([0-9a-fA-F]+);")
+    private val SPACES = Regex("[ \\t]+")
+    private val LINE_EDGES = Regex(" *\n *")
+    private val BLANK_LINES = Regex("\n{3,}")
 
     /** Entfernt Tags, wandelt Block-/Zeilenenden in Zeilenumbrüche, löst Entities. */
     fun stripHtml(html: String): String =
@@ -19,9 +22,9 @@ object HtmlText {
             .replace(BLOCK_END, "\n")
             .replace(TAG, " ")
             .let(::unescape)
-            .replace(Regex("[ \\t]+"), " ")
-            .replace(Regex(" *\n *"), "\n")
-            .replace(Regex("\n{3,}"), "\n\n")
+            .replace(SPACES, " ")
+            .replace(LINE_EDGES, "\n")
+            .replace(BLANK_LINES, "\n\n")
             .trim()
 
     /** Löst gängige benannte sowie numerische HTML-Entities auf. */

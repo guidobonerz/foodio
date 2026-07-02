@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.Flow
  * [ShoppingItem]-Box, um ausgewählte Zutaten auf die Einkaufsliste zu
  * übernehmen (siehe docs/modules.md). UI/ViewModel kennen ObjectBox nicht.
  */
-class RecipeRepository(store: BoxStore) {
+class RecipeRepository(private val store: BoxStore) {
 
     private val recipeBox: Box<Recipe> = store.boxFor()
     private val ingredientBox: Box<RecipeIngredient> = store.boxFor()
@@ -109,6 +109,25 @@ class RecipeRepository(store: BoxStore) {
         stage.recipe.target = recipe
         return stageBox.put(stage)
     }
+
+    /**
+     * Schreibt mehrere Etappen in **einer** Transaktion (z. B. nach dem
+     * Umsortieren) – statt einer Transaktion samt Observer-Benachrichtigung pro
+     * Etappe.
+     */
+    fun upsertStages(recipe: Recipe, stages: List<RecipeStage>) {
+        if (stages.isEmpty()) return
+        stages.forEach { it.recipe.target = recipe }
+        stageBox.put(stages)
+    }
+
+    /**
+     * Führt [block] in einer einzigen ObjectBox-Transaktion aus. Bündelt
+     * zusammengehörige Schreibzugriffe (z. B. Rezept-Import mit Etappen und
+     * Zutaten): eine Transaktion statt vieler, eine Observer-Benachrichtigung,
+     * und bei einem Fehler bleibt kein halb geschriebener Zustand zurück.
+     */
+    fun runInTx(block: () -> Unit) = store.runInTx(block)
 
     /** Legt eine Etappe samt ihrer Zutaten an (für Import/Backup). */
     fun addStageWithIngredients(recipe: Recipe, stage: RecipeStage, ingredients: List<RecipeIngredient>) {

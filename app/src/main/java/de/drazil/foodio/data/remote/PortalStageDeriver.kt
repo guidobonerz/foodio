@@ -114,8 +114,8 @@ object PortalStageDeriver {
 
     private fun normalizeTitle(s: String): String =
         s.lowercase()
-            .replace(Regex("[^a-zäöüß ]"), " ")
-            .split(Regex("\\s+"))
+            .replace(NON_LETTERS, " ")
+            .split(WHITESPACE)
             .filter { it.isNotBlank() && it !in STOPWORDS }
             .joinToString(" ")
             .trim()
@@ -126,6 +126,8 @@ object PortalStageDeriver {
     }
 
     private const val MAX_HEADER_LEN = 60
+    private val NON_LETTERS = Regex("[^a-zäöüß ]")
+    private val WHITESPACE = Regex("""\s+""")
     private val STARTS_WITH_QTY = Regex("""^\s*(\d|½|¼|¾|⅓|⅔)""")
     private val FUR_FOR = Regex("""^(für|for)\b""", RegexOption.IGNORE_CASE)
     private val STOPWORDS = setOf(
