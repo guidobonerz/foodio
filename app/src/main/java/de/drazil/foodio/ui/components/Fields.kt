@@ -1,6 +1,12 @@
 package de.drazil.foodio.ui.components
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -16,9 +22,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import de.drazil.foodio.ui.theme.BrandOrange
 import de.drazil.foodio.ui.theme.FieldDark
@@ -47,6 +55,41 @@ fun foodioFieldColors(): TextFieldColors = OutlinedTextFieldDefaults.colors(
 
 private val FieldTextStyle = TextStyle(fontWeight = FontWeight.Bold, fontSize = 16.sp, color = White)
 
+/**
+ * Schwebende Feld-Beschriftung. Erst wenn das Label nach oben schwebt
+ * ([floated], d. h. Fokus oder Inhalt), bekommt es die kleine „Plakette":
+ * dunkler Hintergrund mit blauem, abgerundetem Rahmen. Material platziert das
+ * geschwebte Label mittig auf der Rahmenlinie, die Plakette sitzt dadurch
+ * direkt auf dem Feldrahmen. Im Ruhezustand (im Feld) bleibt es reiner Text.
+ */
+@Composable
+private fun FieldLabel(text: String, floated: Boolean) {
+    if (!floated) {
+        Text(text)
+        return
+    }
+    val shape = RoundedCornerShape(6.dp)
+    Text(
+        text = text,
+        modifier = Modifier
+            // Material spart die Rahmenlinie 4 dp breiter je Seite aus als das
+            // gemeldete Label. Deshalb 4 dp je Seite schmaler melden, aber in
+            // voller Größe zeichnen – so schließt der Plaketten-Rahmen links
+            // und rechts bündig an die Rahmenlinie des Feldes an.
+            .layout { measurable, constraints ->
+                val cutoutPadding = 4.dp.roundToPx()
+                val placeable = measurable.measure(constraints)
+                val width = (placeable.width - 2 * cutoutPadding).coerceAtLeast(0)
+                layout(width, placeable.height) {
+                    placeable.place(-cutoutPadding, 0)
+                }
+            }
+            .background(FieldDark, shape)
+            .border(1.dp, FieldStroke, shape)
+            .padding(horizontal = 6.dp),
+    )
+}
+
 /** Einzeiliges/mehrzeiliges Textfeld. */
 @Composable
 fun FoodioTextField(
@@ -60,11 +103,13 @@ fun FoodioTextField(
     isError: Boolean = false,
     supportingText: String? = null,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val focused by interactionSource.collectIsFocusedAsState()
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
-        label = { Text(label) },
+        label = { FieldLabel(label, floated = focused || value.isNotEmpty()) },
         singleLine = singleLine,
         minLines = minLines,
         isError = isError,
@@ -72,6 +117,7 @@ fun FoodioTextField(
         textStyle = FieldTextStyle,
         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = keyboardType),
         colors = foodioFieldColors(),
+        interactionSource = interactionSource,
     )
 }
 
@@ -113,7 +159,8 @@ fun <T> FoodioDropdownField(
             value = optionLabel(selected),
             onValueChange = {},
             readOnly = true,
-            label = { Text(label) },
+            // Dropdowns zeigen immer einen Wert – das Label schwebt daher immer.
+            label = { FieldLabel(label, floated = true) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
             textStyle = FieldTextStyle,
             colors = foodioFieldColors(),
@@ -160,16 +207,19 @@ fun AutocompleteField(
         onExpandedChange = { expanded = it },
         modifier = modifier,
     ) {
+        val interactionSource = remember { MutableInteractionSource() }
+        val focused by interactionSource.collectIsFocusedAsState()
         OutlinedTextField(
             value = value,
             onValueChange = {
                 onValueChange(it)
                 expanded = true
             },
-            label = { Text(label) },
+            label = { FieldLabel(label, floated = focused || value.isNotEmpty()) },
             singleLine = true,
             textStyle = FieldTextStyle,
             colors = foodioFieldColors(),
+            interactionSource = interactionSource,
             modifier = Modifier
                 .fillMaxWidth()
                 .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable),

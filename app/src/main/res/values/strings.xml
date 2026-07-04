@@ -13,7 +13,7 @@
 
     <!-- Löschen bestätigen -->
     <string name="confirm_delete_title">Löschen?</string>
-    <string name="confirm_delete_named">„%1$s" wirklich löschen?</string>
+    <string name="confirm_delete_named">%1$s wirklich löschen?</string>
     <string name="confirm_clear_done">Alle erledigten Artikel entfernen?</string>
 
     <!-- Liste -->
@@ -28,6 +28,8 @@
     <string name="field_name">Name</string>
     <string name="field_quantity">Menge</string>
     <string name="field_unit">Einheit</string>
+    <string name="field_content_quantity">Menge je %1$s</string>
+    <string name="content_per_unit_label">à %1$s %2$s</string>
     <string name="field_condition">Zustand</string>
     <string name="field_stage">Etappe</string>
     <string name="stage_none">Keine Etappe (Rezept)</string>
@@ -87,6 +89,14 @@
     <string name="recipe_no_steps">Keine Zubereitung hinterlegt.</string>
     <string name="recipe_open_source">Originalrezept ansehen</string>
     <string name="action_show_qr">Per QR-Code übertragen</string>
+    <string name="action_rate">Bewerten</string>
+    <string name="action_duplicate">Duplizieren</string>
+    <string name="action_more">Weitere Aktionen</string>
+    <string name="recipe_copy_suffix">(Kopie)</string>
+    <string name="recipe_duplicated">Rezept dupliziert</string>
+    <string name="rating_dialog_title">Bewertung</string>
+    <string name="rating_star_desc">%1$d von 5 Sternen</string>
+    <string name="action_remove_rating">Bewertung entfernen</string>
     <string name="recipe_qr_hint">Auf dem anderen Gerät in der Rezeptliste auf das Scan-Symbol tippen und diesen Code scannen.</string>
     <string name="recipe_qr_too_large">Dieses Rezept ist zu groß für einen QR-Code. Bitte den JSON-Export nutzen.</string>
     <string name="action_add_stage">Etappe hinzufügen</string>

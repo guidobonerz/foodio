@@ -37,13 +37,19 @@ class PantryViewModel(
             initialValue = emptyList()
         )
 
-    /** Legt einen Eintrag an (id == 0) oder aktualisiert ihn. */
+    /**
+     * Legt einen Eintrag an (id == 0) oder aktualisiert ihn. [contentQuantity]/
+     * [contentUnitName] beschreiben den Inhalt eines Gebindes (z. B. 0,75 Liter
+     * je Flasche) und sind null, wenn die Einheit selbst eine Maßeinheit ist.
+     */
     fun saveItem(
         id: Long,
         name: String,
         quantity: Double,
         unitName: String,
-        conditions: Set<IngredientCondition>
+        conditions: Set<IngredientCondition>,
+        contentQuantity: Double? = null,
+        contentUnitName: String? = null
     ) = viewModelScope.launch(Dispatchers.IO) {
         val existing = if (id != 0L) repo.getItem(id) else null
         val item = (existing ?: PantryItem()).apply {
@@ -52,6 +58,8 @@ class PantryViewModel(
             this.quantity = quantity
             this.unit = unitName
             this.conditions = IngredientCondition.serialize(conditions)
+            this.contentQuantity = contentQuantity
+            this.contentUnit = contentUnitName
         }
         repo.upsertItem(item)
     }

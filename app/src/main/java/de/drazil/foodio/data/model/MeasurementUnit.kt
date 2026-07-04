@@ -20,7 +20,18 @@ enum class MeasurementUnit(val label: String) {
     TEELOEFFEL("Teelöffel"),
     PRISE("Prise");
 
+    /**
+     * Echte Maßeinheit (Volumen/Gewicht) – im Gegensatz zu Gebinde-Einheiten
+     * wie Flasche oder Packung, deren Inhalt zusätzlich in einer Maßeinheit
+     * angegeben werden kann.
+     */
+    val isMeasure: Boolean
+        get() = this in MEASURE
+
     companion object {
+        /** Maßeinheiten, die als Inhaltsangabe eines Gebindes erlaubt sind. */
+        val MEASURE: List<MeasurementUnit> = listOf(LITER, MILLILITER, GRAMM, KILOGRAMM)
+
         /** Robustes Parsen aus dem gespeicherten String; Fallback auf STUECK. */
         fun fromName(raw: String?): MeasurementUnit =
             entries.firstOrNull { it.name == raw } ?: STUECK

@@ -17,11 +17,23 @@ data class PantryItem(
     var unit: String = MeasurementUnit.STUECK.name,
     /** Zustände (kommagetrennte enum.names von [IngredientCondition], Mehrfachauswahl). */
     var conditions: String? = null,
+    /**
+     * Inhalt **eines** Gebindes, wenn [unit] keine Maßeinheit ist (z. B.
+     * 1 Flasche à 0,75 Liter ⇒ contentQuantity = 0.75, contentUnit = LITER).
+     * Null, wenn nicht angegeben oder [unit] selbst eine Maßeinheit ist.
+     */
+    var contentQuantity: Double? = null,
+    /** Maßeinheit des Gebinde-Inhalts (nur [MeasurementUnit.MEASURE]). */
+    var contentUnit: String? = null,
     var createdAt: Long = System.currentTimeMillis()
 ) {
     /** Komfort-Einheit als Enum. */
     val measurementUnit: MeasurementUnit
         get() = MeasurementUnit.fromName(unit)
+
+    /** Inhalts-Einheit als Enum, oder null wenn kein Inhalt hinterlegt ist. */
+    val contentMeasurementUnit: MeasurementUnit?
+        get() = contentUnit?.let { MeasurementUnit.fromName(it) }
 
     /** Zustände als Enum-Liste (leer, wenn keiner gesetzt ist). */
     val conditionList: List<IngredientCondition>

@@ -44,7 +44,7 @@ fun TransferScreen(
     onBack: () -> Unit,
     viewModel: RecipeViewModel = viewModel(factory = RecipeViewModel.Factory),
 ) {
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val pantry by viewModel.pantry.collectAsStateWithLifecycle()
     var detail by remember { mutableStateOf<RecipeDetail?>(null) }
 
     LaunchedEffect(recipeId) { detail = viewModel.loadRecipe(recipeId) }
@@ -54,8 +54,8 @@ fun TransferScreen(
     val scaled: List<RecipeIngredient> = remember(detail, portions) {
         detail?.allIngredients?.map { it.scaledTo(base, portions) } ?: emptyList()
     }
-    val pantryNames = remember(state.pantry) {
-        state.pantry.map { it.name.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
+    val pantryNames = remember(pantry) {
+        pantry.map { it.name.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
     }
     // Eine Zutat gilt als vorhanden, wenn ihr Name ODER eine ihrer Alternativen
     // im Vorrat liegt (z. B. Zutat „Butter" mit Alternative „Margarine").

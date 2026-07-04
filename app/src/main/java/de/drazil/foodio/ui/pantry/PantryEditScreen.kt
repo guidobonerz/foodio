@@ -42,6 +42,10 @@ fun PantryEditScreen(
     var quantity by remember { mutableStateOf("1") }
     var unit by remember { mutableStateOf(MeasurementUnit.STUECK) }
     var conditions by remember { mutableStateOf<Set<IngredientCondition>>(emptySet()) }
+    // Inhalt eines Gebindes (z. B. 0,75 Liter je Flasche) – nur relevant,
+    // wenn die gewählte Einheit keine Maßeinheit ist.
+    var contentQuantity by remember { mutableStateOf("") }
+    var contentUnit by remember { mutableStateOf(MeasurementUnit.LITER) }
 
     LaunchedEffect(itemId) {
         if (!isNew) {
@@ -50,12 +54,18 @@ fun PantryEditScreen(
                 quantity = formatQuantity(it.quantity)
                 unit = it.measurementUnit
                 conditions = it.conditionList.toSet()
+                contentQuantity = it.contentQuantity?.let(::formatQuantity).orEmpty()
+                contentUnit = it.contentMeasurementUnit ?: MeasurementUnit.LITER
             }
         }
     }
 
+    val showContent = !unit.isMeasure
     val qtyValid = quantity.toDoubleOrNull()?.let { it > 0 } == true
-    val canSave = name.isNotBlank() && qtyValid
+    // Inhalt ist optional; wenn etwas eingetragen ist, muss es eine Zahl > 0 sein.
+    val contentValid = !showContent || contentQuantity.isBlank() ||
+        contentQuantity.toDoubleOrNull()?.let { it > 0 } == true
+    val canSave = name.isNotBlank() && qtyValid && contentValid
 
     FoodioScaffold(
         title = stringResource(if (isNew) R.string.title_new_pantry else R.string.title_edit_pantry),
@@ -91,6 +101,27 @@ fun PantryEditScreen(
                     modifier = Modifier.weight(1f),
                 )
             }
+            // Bei Gebinde-Einheiten (Flasche, Packung, …): optionaler Inhalt
+            // eines Gebindes in einer Maßeinheit (z. B. 0,75 Liter je Flasche).
+            if (showContent) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.FieldGap)) {
+                    FoodioNumberField(
+                        value = contentQuantity,
+                        onValueChange = { contentQuantity = it },
+                        label = stringResource(R.string.field_content_quantity, unit.label),
+                        modifier = Modifier.weight(1f),
+                        isError = contentQuantity.isNotBlank() && !contentValid,
+                    )
+                    FoodioDropdownField(
+                        label = stringResource(R.string.field_unit),
+                        options = MeasurementUnit.MEASURE,
+                        selected = contentUnit,
+                        optionLabel = { it.label },
+                        onSelected = { contentUnit = it },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
             ConditionSelector(
                 selected = conditions,
                 onToggle = { c -> conditions = if (c in conditions) conditions - c else conditions + c },
@@ -99,7 +130,12 @@ fun PantryEditScreen(
                 text = stringResource(R.string.action_save),
                 onClick = {
                     val qty = quantity.toDoubleOrNull() ?: 1.0
-                    viewModel.saveItem(itemId, name, qty, unit.name, conditions)
+                    val content = if (showContent) contentQuantity.toDoubleOrNull()?.takeIf { it > 0 } else null
+                    viewModel.saveItem(
+                        itemId, name, qty, unit.name, conditions,
+                        contentQuantity = content,
+                        contentUnitName = content?.let { contentUnit.name },
+                    )
                     onDone()
                 },
                 enabled = canSave,

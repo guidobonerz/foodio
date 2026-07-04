@@ -24,9 +24,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.drazil.foodio.R
+import de.drazil.foodio.data.model.MeasurementUnit
 import de.drazil.foodio.data.model.PantryItem
 import de.drazil.foodio.ui.common.formatQuantity
 import de.drazil.foodio.ui.components.DeleteConfirmDialog
+import de.drazil.foodio.ui.components.deleteConfirmMessage
 import de.drazil.foodio.ui.components.EmptyState
 import de.drazil.foodio.ui.components.FoodioFab
 import de.drazil.foodio.ui.components.FoodioScaffold
@@ -75,7 +77,7 @@ fun PantryListScreen(
 
     DeleteConfirmDialog(
         pending = pendingDelete,
-        message = { stringResource(R.string.confirm_delete_named, it.name.ifBlank { stringResource(R.string.item_unnamed) }) },
+        message = { deleteConfirmMessage(it.name.ifBlank { stringResource(R.string.item_unnamed) }) },
         onConfirm = { viewModel.delete(it.id); pendingDelete = null },
         onDismiss = { pendingDelete = null },
     )
@@ -94,8 +96,16 @@ private fun PantryRow(item: PantryItem, onEdit: () -> Unit, onDelete: () -> Unit
             )
             val conditions = item.conditionList
             val suffix = if (conditions.isNotEmpty()) "  ·  ${conditions.joinToString(", ") { it.label }}" else ""
+            // Gebinde-Inhalt anzeigen, falls hinterlegt (z. B. „1 Flasche à 0,75 Liter").
+            val content = item.contentQuantity?.let { cq ->
+                " " + stringResource(
+                    R.string.content_per_unit_label,
+                    formatQuantity(cq),
+                    (item.contentMeasurementUnit ?: MeasurementUnit.LITER).label,
+                )
+            }.orEmpty()
             Text(
-                text = "${formatQuantity(item.quantity)} ${item.measurementUnit.label}$suffix",
+                text = "${formatQuantity(item.quantity)} ${item.measurementUnit.label}$content$suffix",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

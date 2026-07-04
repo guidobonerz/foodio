@@ -1,5 +1,6 @@
 package de.drazil.foodio.ui.recipe
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -7,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import de.drazil.foodio.data.backup.ImportResult
 import de.drazil.foodio.data.backup.RecipeBackupManager
 import de.drazil.foodio.data.model.IngredientCondition
+import de.drazil.foodio.data.model.PantryItem
 import de.drazil.foodio.data.model.Recipe
 import de.drazil.foodio.data.model.RecipeIngredient
 import de.drazil.foodio.data.model.RecipeStage
@@ -19,7 +21,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -38,12 +41,24 @@ class RecipeViewModel(
 ) : ViewModel() {
 
     val uiState: StateFlow<RecipeUiState> =
-        combine(repo.observeRecipes(), pantryRepo.observePantry()) { recipes, pantry ->
-            RecipeUiState(recipes = recipes, pantry = pantry, loading = false)
-        }.stateIn(
+        repo.observeRecipes().map { recipes ->
+            RecipeUiState(recipes = recipes.map { it.toRowUi() }, loading = false)
+        }.flowOn(Dispatchers.Default).stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = RecipeUiState()
+        )
+
+    /**
+     * Vorrat separat vom [uiState]: Nur der Übernehmen-Screen braucht ihn –
+     * die Rezeptliste lädt so beim Modulwechsel nicht jedes Mal die komplette
+     * Vorratstabelle mit.
+     */
+    val pantry: StateFlow<List<PantryItem>> =
+        pantryRepo.observePantry().stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptyList()
         )
 
     /**
@@ -214,10 +229,17 @@ class RecipeViewModel(
 
     private fun List<IngredientInput>.toEntities(): List<RecipeIngredient> =
         filter { it.name.isNotBlank() }.map { input ->
+            // Gebinde-Inhalt nur übernehmen, wenn die Einheit keine Maßeinheit
+            // ist und ein gültiger Wert eingetragen wurde.
+            val content = if (!input.unit.isMeasure) {
+                input.contentQuantity.toDoubleOrNull()?.takeIf { it > 0 }
+            } else null
             RecipeIngredient(
                 name = input.name.trim(),
                 quantity = input.quantity.toDoubleOrNull()?.takeIf { it > 0 } ?: 1.0,
                 unit = input.unit.name,
+                contentQuantity = content,
+                contentUnit = content?.let { input.contentUnit.name },
                 // Alternativen normalisieren: trimmen, Leere/Duplikate raus,
                 // kommagetrennt; leer → null (kein „leerer" Eintrag).
                 alternatives = input.alternatives.split(',')
@@ -254,6 +276,17 @@ class RecipeViewModel(
     fun deleteRecipe(id: Long) = viewModelScope.launch(Dispatchers.IO) {
         repo.deleteRecipe(id)
     }
+
+    /** Setzt die lokale Bewertung (1–5 Sterne, 0 = entfernt) eines Rezepts. */
+    fun setRating(id: Long, rating: Int) = viewModelScope.launch(Dispatchers.IO) {
+        repo.setRating(id, rating)
+    }
+
+    /** Dupliziert ein Rezept (inkl. Etappen, Zutaten und Bildkopie). */
+    fun duplicateRecipe(context: Context, id: Long, copySuffix: String) =
+        viewModelScope.launch(Dispatchers.IO) {
+            repo.duplicateRecipe(context.applicationContext, id, copySuffix)
+        }
 
     /** Serialisiert alle Rezepte nach JSON (für den Export über SAF). */
     suspend fun exportJson(exportedAt: Long): String = withContext(Dispatchers.IO) {

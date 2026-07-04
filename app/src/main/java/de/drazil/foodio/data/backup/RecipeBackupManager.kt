@@ -46,6 +46,7 @@ class RecipeBackupManager(private val repo: RecipeRepository) {
         difficulty = difficulty,
         prepTime = prepTime,
         sourceUrl = sourceUrl,
+        rating = rating,
         ingredients = repo.getRecipeIngredients(id).map { it.toDto() },
         stages = repo.getStages(id).map { stage ->
             StageDto(
@@ -83,6 +84,7 @@ class RecipeBackupManager(private val repo: RecipeRepository) {
                 difficulty = dto.difficulty,
                 prepTime = dto.prepTime,
                 sourceUrl = dto.sourceUrl,
+                rating = dto.rating.coerceIn(0, 5),
             )
             // Rezept samt Etappen/Zutaten in einer Transaktion (statt einer pro
             // Teilschritt) – schneller und nie ein halb importiertes Rezept.
@@ -104,11 +106,25 @@ class RecipeBackupManager(private val repo: RecipeRepository) {
         return ImportResult(imported = imported, skipped = skipped)
     }
 
-    private fun RecipeIngredient.toDto(): IngredientDto =
-        IngredientDto(name = name, quantity = quantity, unit = unit, alternatives = alternatives, conditions = conditions)
+    private fun RecipeIngredient.toDto(): IngredientDto = IngredientDto(
+        name = name,
+        quantity = quantity,
+        unit = unit,
+        alternatives = alternatives,
+        conditions = conditions,
+        contentQuantity = contentQuantity,
+        contentUnit = contentUnit,
+    )
 
-    private fun IngredientDto.toEntity(): RecipeIngredient =
-        RecipeIngredient(name = name, quantity = quantity, unit = unit, alternatives = alternatives, conditions = conditions)
+    private fun IngredientDto.toEntity(): RecipeIngredient = RecipeIngredient(
+        name = name,
+        quantity = quantity,
+        unit = unit,
+        alternatives = alternatives,
+        conditions = conditions,
+        contentQuantity = contentQuantity,
+        contentUnit = contentUnit,
+    )
 
     companion object {
         /** Normalisierter Titel-Schlüssel für den Duplikat-Vergleich, oder null bei leer. */

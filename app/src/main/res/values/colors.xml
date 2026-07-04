@@ -10,4 +10,7 @@
     <color name="field">#404040</color>
     <color name="orange">#FFC107</color>
     <color name="red">#FF0000</color>
+    <!-- Mittelton des Farbverlaufs im Splash-Bild, damit das quadratische
+         Bild nahtlos in den Splash-Hintergrund übergeht. -->
+    <color name="splash_background">#FCC34F</color>
 </resources>

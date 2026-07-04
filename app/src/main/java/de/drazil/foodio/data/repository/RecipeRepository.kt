@@ -1,5 +1,6 @@
 package de.drazil.foodio.data.repository
 
+import android.content.Context
 import de.drazil.foodio.data.model.Recipe
 import de.drazil.foodio.data.model.RecipeIngredient
 import de.drazil.foodio.data.model.RecipeIngredient_
@@ -7,6 +8,7 @@ import de.drazil.foodio.data.model.RecipeStage
 import de.drazil.foodio.data.model.RecipeStage_
 import de.drazil.foodio.data.model.Recipe_
 import de.drazil.foodio.data.model.ShoppingItem
+import de.drazil.foodio.util.ImageStore
 import io.objectbox.Box
 import io.objectbox.BoxStore
 import io.objectbox.kotlin.boxFor
@@ -151,6 +153,74 @@ class RecipeRepository(private val store: BoxStore) {
     fun upsertRecipeMetadata(recipe: Recipe): Long {
         recipeBox.put(recipe)
         return recipe.id
+    }
+
+    /**
+     * Dupliziert ein Rezept vollständig: Stammdaten, Zutaten auf Rezept-Ebene,
+     * alle Etappen samt Zutaten sowie – best effort – die Bilddatei (eigene
+     * Kopie, damit Original und Duplikat unabhängig bleiben). Der [copySuffix]
+     * (z. B. „(Kopie)") wird an den Titel gehängt; [createdAt] ist neu, das
+     * Duplikat erscheint dadurch oben in der Liste. Gibt die neue Rezept-ID
+     * zurück, oder null wenn das Original nicht existiert.
+     */
+    fun duplicateRecipe(context: Context, id: Long, copySuffix: String): Long? {
+        val original = recipeBox.get(id) ?: return null
+        val copy = Recipe(
+            title = "${original.title} $copySuffix".trim(),
+            steps = original.steps,
+            servings = original.servings,
+            difficulty = original.difficulty,
+            prepTime = original.prepTime,
+            sourceUrl = original.sourceUrl,
+            rating = original.rating,
+        )
+
+        fun RecipeIngredient.copyValues() = RecipeIngredient(
+            name = name,
+            quantity = quantity,
+            unit = unit,
+            alternatives = alternatives,
+            conditions = conditions,
+            contentQuantity = contentQuantity,
+            contentUnit = contentUnit,
+        )
+
+        // Alles in einer Transaktion – nie ein halb dupliziertes Rezept.
+        store.runInTx {
+            recipeBox.put(copy)
+            replaceIngredients(copy, stage = null, ingredients = getRecipeIngredients(id).map { it.copyValues() })
+            getStages(id).forEach { st ->
+                val stageCopy = RecipeStage(
+                    title = st.title,
+                    steps = st.steps,
+                    duration = st.duration,
+                    position = st.position,
+                )
+                upsertStage(copy, stageCopy)
+                replaceIngredients(copy, stageCopy, getStageIngredients(st.id).map { it.copyValues() })
+            }
+        }
+
+        // Bilddatei kopieren (Datei-I/O bewusst außerhalb der Transaktion);
+        // schlägt das fehl, bleibt das Duplikat einfach ohne Bild.
+        original.imagePath?.let { rel ->
+            runCatching {
+                val src = ImageStore.resolve(context, rel)
+                if (src.exists()) {
+                    copy.imagePath = ImageStore.saveRecipeImage(context, copy.id, src.readBytes())
+                    recipeBox.put(copy)
+                }
+            }
+        }
+        return copy.id
+    }
+
+    /** Setzt die lokale Bewertung (1–5, 0 = entfernt) eines Rezepts. */
+    fun setRating(recipeId: Long, rating: Int) {
+        recipeBox.get(recipeId)?.let {
+            it.rating = rating.coerceIn(0, 5)
+            recipeBox.put(it)
+        }
     }
 
     /**

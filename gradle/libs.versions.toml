@@ -6,6 +6,7 @@ objectbox = "5.4.2"   # 5.x liefert 16-KB-Page-Size-ausgerichtete native Libs (A
 coreKtx = "1.15.0"
 lifecycle = "2.9.4"
 activityCompose = "1.13.0"
+profileinstaller = "1.4.1"
 material = "1.12.0"        # nur noch für das Activity-Basis-Theme (Theme.Material3.*)
 composeBom = "2026.06.00"
 navigationCompose = "2.9.8"
@@ -38,6 +39,7 @@ androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "u
 androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
 androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationCompose" }
+androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileinstaller" }
 
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }

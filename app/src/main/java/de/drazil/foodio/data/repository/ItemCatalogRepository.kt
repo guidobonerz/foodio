@@ -6,8 +6,10 @@ import de.drazil.foodio.data.model.ShoppingItem
 import io.objectbox.Box
 import io.objectbox.BoxStore
 import io.objectbox.kotlin.boxFor
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 
 /**
  * Zentrale Quelle für Artikelnamen über alle Listen hinweg (Einkauf, Vorrat,
@@ -43,5 +45,7 @@ class ItemCatalogRepository(store: BoxStore) {
                 .distinctBy { it.lowercase() }
                 .sortedWith(String.CASE_INSENSITIVE_ORDER)
                 .toList()
-        }
+        // Trimmen/Deduplizieren/Sortieren über drei Tabellen gehört nicht auf
+        // den Main-Thread (dort würde combine sonst beim Sammeln ausgeführt).
+        }.flowOn(Dispatchers.Default)
 }

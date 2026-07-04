@@ -49,6 +49,10 @@ fun IngredientEditScreen(
     var unit by remember { mutableStateOf(MeasurementUnit.STUECK) }
     var conditions by remember { mutableStateOf<Set<IngredientCondition>>(emptySet()) }
     var alternatives by remember { mutableStateOf("") }
+    // Inhalt eines Gebindes (z. B. 0,75 Liter je Flasche) – nur relevant,
+    // wenn die gewählte Einheit keine Maßeinheit ist.
+    var contentQuantity by remember { mutableStateOf("") }
+    var contentUnit by remember { mutableStateOf(MeasurementUnit.LITER) }
     var prefilled by remember { mutableStateOf(isNew) }
 
     // Abschnittswahl: die Zutat kann (auch) einer Etappe zugeordnet/verschoben werden.
@@ -65,6 +69,8 @@ fun IngredientEditScreen(
                 unit = it.unit
                 conditions = it.conditions
                 alternatives = it.alternatives
+                contentQuantity = it.contentQuantity
+                contentUnit = it.contentUnit
             }
             prefilled = true
         }
@@ -106,6 +112,28 @@ fun IngredientEditScreen(
                     modifier = Modifier.weight(1f),
                 )
             }
+            // Bei Gebinde-Einheiten (Flasche, Packung, …): optionaler Inhalt
+            // eines Gebindes in einer Maßeinheit (z. B. 0,75 Liter je Flasche).
+            if (!unit.isMeasure) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.FieldGap)) {
+                    FoodioNumberField(
+                        value = contentQuantity,
+                        onValueChange = { input ->
+                            contentQuantity = input.filter { it.isDigit() || it == '.' || it == ',' }.replace(',', '.')
+                        },
+                        label = stringResource(R.string.field_content_quantity, unit.label),
+                        modifier = Modifier.weight(1f),
+                    )
+                    FoodioDropdownField(
+                        label = stringResource(R.string.field_unit),
+                        options = MeasurementUnit.MEASURE,
+                        selected = contentUnit,
+                        optionLabel = { it.label },
+                        onSelected = { contentUnit = it },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
             ConditionSelector(
                 selected = conditions,
                 onToggle = { c -> conditions = if (c in conditions) conditions - c else conditions + c },
@@ -140,7 +168,15 @@ fun IngredientEditScreen(
                         recipeId,
                         stageId,
                         index,
-                        IngredientInput(name, quantity.ifBlank { "1" }, unit, alternatives, conditions),
+                        IngredientInput(
+                            name = name,
+                            quantity = quantity.ifBlank { "1" },
+                            unit = unit,
+                            alternatives = alternatives,
+                            conditions = conditions,
+                            contentQuantity = contentQuantity,
+                            contentUnit = contentUnit,
+                        ),
                         targetStageId = targetStageId,
                     )
                     onDone()

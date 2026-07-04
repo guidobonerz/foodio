@@ -24,6 +24,11 @@ data class Recipe(
     var imagePath: String? = null,
     /** Original-Link, falls das Rezept aus einem Portal übernommen wurde. */
     var sourceUrl: String? = null,
+    /**
+     * Eigene Bewertung (1–5 Sterne, 0 = unbewertet). Bewusst **nicht** aus
+     * Portal-Bewertungen übernommen – sie wird nur lokal vom Nutzer vergeben.
+     */
+    var rating: Int = 0,
     var createdAt: Long = System.currentTimeMillis()
 ) {
     /** Zutaten dieses Rezepts (Rückrelation zu [RecipeIngredient.recipe]). */

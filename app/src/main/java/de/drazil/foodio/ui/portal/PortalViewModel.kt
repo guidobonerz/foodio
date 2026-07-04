@@ -15,6 +15,7 @@ import de.drazil.foodio.data.remote.MinRating
 import de.drazil.foodio.data.remote.RecipeFilters
 import de.drazil.foodio.data.repository.CookingPortalRepository
 import de.drazil.foodio.di.ServiceLocator
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -34,23 +35,44 @@ class PortalViewModel(
     private val filterStore: PortalFilterStore = PortalFilterStore(app),
 ) : AndroidViewModel(app) {
 
-    private val _search = MutableStateFlow(initialState())
+    private val _search = MutableStateFlow(defaultState())
     val search: StateFlow<PortalUiState> = _search.asStateFlow()
 
     private val _detail = MutableStateFlow(PortalDetailState())
     val detail: StateFlow<PortalDetailState> = _detail.asStateFlow()
 
-    private fun initialState(): PortalUiState {
+    /** true, sobald der Nutzer selbst Filter geändert hat – dann darf das
+     *  asynchron nachgeladene, gespeicherte Ergebnis nichts mehr überschreiben. */
+    private var userTouchedFilters = false
+
+    init {
+        // Gespeicherte Filter asynchron nachladen: Der erste SharedPreferences-
+        // Zugriff liest die XML-Datei synchron von der Platte und würde sonst
+        // beim ersten Wechsel ins Portal-Modul den Main-Thread blockieren.
+        viewModelScope.launch(Dispatchers.IO) {
+            val saved = savedState()
+            _search.update { state -> if (userTouchedFilters) state else saved }
+        }
+    }
+
+    /** Startzustand ohne Platten-Zugriff: alle aktivierten Quellen, keine Filter. */
+    private fun defaultState(): PortalUiState {
         val sources = repo.availableSources()
-        val defaultSelected = sources.filter { it.enabled }.map { it.id }.toSet()
+        return PortalUiState(
+            sources = sources,
+            selectedSources = sources.filter { it.enabled }.map { it.id }.toSet(),
+        )
+    }
+
+    private fun savedState(): PortalUiState {
+        val default = defaultState()
         // Gespeicherte Auswahl auf noch existierende, aktivierte Quellen begrenzen
         // (falls eine Quelle entfernt/deaktiviert wurde). Fällt sie dadurch leer,
         // greift wieder der Standard – so bleibt die Suche immer bedienbar.
         val savedSelected = filterStore.loadSelectedSources()
-            ?.filterTo(mutableSetOf()) { id -> sources.any { it.id == id && it.enabled } }
-        return PortalUiState(
-            sources = sources,
-            selectedSources = savedSelected?.takeIf { it.isNotEmpty() } ?: defaultSelected,
+            ?.filterTo(mutableSetOf()) { id -> default.sources.any { it.id == id && it.enabled } }
+        return default.copy(
+            selectedSources = savedSelected?.takeIf { it.isNotEmpty() } ?: default.selectedSources,
             diet = filterStore.loadDiet(),
             minRating = filterStore.loadMinRating(),
             maxTime = filterStore.loadMaxTime(),
@@ -93,14 +115,17 @@ class PortalViewModel(
      * resultierende Filter-Auswahl, damit sie den nächsten App-Start übersteht.
      */
     private fun updateAndPersist(transform: (PortalUiState) -> PortalUiState) {
+        userTouchedFilters = true
         val state = _search.updateAndGet(transform)
-        filterStore.save(
-            selectedSources = state.selectedSources,
-            diet = state.diet,
-            minRating = state.minRating,
-            maxTime = state.maxTime,
-            difficulty = state.difficulty,
-        )
+        viewModelScope.launch(Dispatchers.IO) {
+            filterStore.save(
+                selectedSources = state.selectedSources,
+                diet = state.diet,
+                minRating = state.minRating,
+                maxTime = state.maxTime,
+                difficulty = state.difficulty,
+            )
+        }
     }
 
     /** Startet die Suche zur aktuellen Eingabe über die ausgewählten Quellen. */

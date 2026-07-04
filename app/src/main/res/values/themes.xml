@@ -3,5 +3,9 @@
     <!-- App-Theme auf Basis von Material 3. DynamicColors.DayNight liefert
          Material You (dynamische Farben ab Android 12+) und den automatischen
          Hell-/Dunkel-Wechsel – wie zuvor in FoodioTheme (Compose). -->
-    <style name="Theme.Foodio" parent="Theme.Material3.DynamicColors.DayNight.NoActionBar" />
+    <style name="Theme.Foodio" parent="Theme.Material3.DynamicColors.DayNight.NoActionBar">
+        <!-- System-Splash (Android 12+): Foodio-Logo statt des Launcher-Icons. -->
+        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/foodio_splash_square</item>
+    </style>
 </resources>

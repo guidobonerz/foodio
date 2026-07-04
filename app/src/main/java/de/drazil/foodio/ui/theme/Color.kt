@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 val BrandBlue = Color(0xFF00B3FF)     // Akzent: FABs, Buttons, Bearbeiten-Icon
 val BrandOrange = Color(0xFFFFC107)   // Akzent/Beschriftung auf Blau, Hinweistexte
 val BrandRed = Color(0xFFFF0000)      // Löschen-Icon
+val BrandYellow = Color(0xFFFFD600)   // Bewertungs-Sterne
 val FieldDark = Color(0xFF404040)     // Hintergrund der Eingabefelder
 val FieldStroke = Color(0xFF00B3FF)   // Rahmen der Eingabefelder (cyan-blau)
 val White = Color(0xFFFFFFFF)

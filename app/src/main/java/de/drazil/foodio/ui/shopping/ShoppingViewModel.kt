@@ -14,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -29,8 +30,16 @@ class ShoppingViewModel(
 
     val uiState: StateFlow<ShoppingUiState> =
         combine(repo.observeItems(), repo.observeShops()) { items, shops ->
-            ShoppingUiState(items = items, shops = shops, loading = false)
-        }.stateIn(
+            // Dank flowOn(Default) läuft das Mapping (inkl. der DB-Auflösung
+            // der Shop-Relation in toRowUi) nicht auf dem Main-Thread.
+            val rows = items.map { it.toRowUi() }
+            ShoppingUiState(
+                openItems = rows.filterNot { it.isDone },
+                doneItems = rows.filter { it.isDone },
+                shops = shops,
+                loading = false,
+            )
+        }.flowOn(Dispatchers.Default).stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = ShoppingUiState()
@@ -46,8 +55,8 @@ class ShoppingViewModel(
 
     // --- Aktionen ------------------------------------------------------------
 
-    fun toggleDone(item: ShoppingItem) = viewModelScope.launch(Dispatchers.IO) {
-        repo.setDone(item.id, !item.isDone)
+    fun toggleDone(row: ShoppingRowUi) = viewModelScope.launch(Dispatchers.IO) {
+        repo.setDone(row.id, !row.isDone)
     }
 
     fun deleteItem(itemId: Long) = viewModelScope.launch(Dispatchers.IO) {

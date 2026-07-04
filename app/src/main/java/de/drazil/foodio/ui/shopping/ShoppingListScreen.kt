@@ -30,9 +30,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.drazil.foodio.R
-import de.drazil.foodio.data.model.ShoppingItem
-import de.drazil.foodio.ui.common.formatQuantity
 import de.drazil.foodio.ui.components.DeleteConfirmDialog
+import de.drazil.foodio.ui.components.deleteConfirmMessage
 import de.drazil.foodio.ui.components.EmptyState
 import de.drazil.foodio.ui.components.FoodioCheckbox
 import de.drazil.foodio.ui.components.FoodioFab
@@ -51,7 +50,7 @@ fun ShoppingListScreen(
     viewModel: ShoppingViewModel = viewModel(factory = ShoppingViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    var pendingDelete by remember { mutableStateOf<ShoppingItem?>(null) }
+    var pendingDelete by remember { mutableStateOf<ShoppingRowUi?>(null) }
     var confirmClear by remember { mutableStateOf(false) }
     FoodioScaffold(
         title = stringResource(R.string.app_name),
@@ -112,7 +111,7 @@ fun ShoppingListScreen(
 
     DeleteConfirmDialog(
         pending = pendingDelete,
-        message = { stringResource(R.string.confirm_delete_named, it.name.ifBlank { stringResource(R.string.item_unnamed) }) },
+        message = { deleteConfirmMessage(it.name.ifBlank { stringResource(R.string.item_unnamed) }) },
         onConfirm = { viewModel.deleteItem(it.id); pendingDelete = null },
         onDismiss = { pendingDelete = null },
     )
@@ -136,7 +135,7 @@ fun ShoppingListScreen(
 
 @Composable
 private fun ShoppingRow(
-    item: ShoppingItem,
+    item: ShoppingRowUi,
     onToggle: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
@@ -155,15 +154,12 @@ private fun ShoppingRow(
                 textDecoration = if (item.isDone) TextDecoration.LineThrough else null,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
-                val conditions = item.conditionList
-                val suffix = if (conditions.isNotEmpty()) "  ·  ${conditions.joinToString(", ") { it.label }}" else ""
                 Text(
-                    text = "${formatQuantity(item.quantity)} ${item.measurementUnit.label}$suffix",
+                    text = item.quantityLabel,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                val shop = item.shopTarget
-                if (shop != null) {
+                if (item.shopName != null) {
                     Icon(
                         painter = painterResource(R.drawable.ic_storefront),
                         contentDescription = null,
@@ -173,7 +169,7 @@ private fun ShoppingRow(
                             .size(18.dp),
                     )
                     Text(
-                        text = shop.name,
+                        text = item.shopName,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = Dimens.TinyGap),

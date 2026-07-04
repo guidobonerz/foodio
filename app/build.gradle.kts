@@ -28,7 +28,10 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8: kleinerer und schnellerer Code – Performance nur im
+            // Release-Build (nicht im Debug-Build) beurteilen.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -54,6 +57,10 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     // Material-Components nur noch für das XML-Basis-Theme der Activity (Theme.Material3.*).
     implementation(libs.material)
+
+    // Kompiliert die von Compose & Co. mitgelieferten Baseline-Profile bei der
+    // Installation (AOT statt JIT) – spürbar beim ersten Öffnen jedes Moduls.
+    implementation(libs.androidx.profileinstaller)
 
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)

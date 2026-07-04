@@ -48,6 +48,7 @@ import de.drazil.foodio.data.model.RecipeIngredient
 import de.drazil.foodio.ui.common.formatQuantity
 import de.drazil.foodio.ui.components.loadSteps
 import de.drazil.foodio.ui.components.DeleteConfirmDialog
+import de.drazil.foodio.ui.components.deleteConfirmMessage
 import de.drazil.foodio.ui.components.FoodioFab
 import de.drazil.foodio.ui.components.FoodioScaffold
 import de.drazil.foodio.ui.components.RowIconButton
@@ -175,7 +176,7 @@ fun RecipeDetailScreen(
         pending = pendingIngredient,
         message = { (stageId, index) ->
             val name = ingredientNameAt(detail, stageId, index).ifBlank { stringResource(R.string.field_ingredient_name) }
-            stringResource(R.string.confirm_delete_named, name)
+            deleteConfirmMessage(name)
         },
         onConfirm = { (stageId, index) ->
             viewModel.deleteIngredientAt(recipeId, stageId, index)
@@ -189,7 +190,7 @@ fun RecipeDetailScreen(
         message = { stageId ->
             val title = detail?.stages?.firstOrNull { it.stage.id == stageId }?.stage?.title
                 ?.ifBlank { stringResource(R.string.stage_unnamed) } ?: stringResource(R.string.stage_unnamed)
-            stringResource(R.string.confirm_delete_named, title)
+            deleteConfirmMessage(title)
         },
         onConfirm = { stageId ->
             viewModel.deleteStage(recipeId, stageId)
@@ -340,8 +341,17 @@ private fun IngredientRow(
         Column(Modifier.weight(1f)) {
             val cond = scaled.conditionList
                 .takeIf { it.isNotEmpty() }?.joinToString(", ") { it.label }?.let { " ($it)" } ?: ""
+            // Gebinde-Inhalt (z. B. „à 0,75 Liter") skaliert nicht mit den
+            // Portionen – er beschreibt das einzelne Gebinde.
+            val content = original.contentQuantity?.let { cq ->
+                " " + stringResource(
+                    R.string.content_per_unit_label,
+                    formatQuantity(cq),
+                    original.contentMeasurementUnit?.label.orEmpty(),
+                )
+            }.orEmpty()
             Text(
-                text = "${formatQuantity(scaled.quantity)} ${scaled.measurementUnit.label}  ${scaled.name}$cond",
+                text = "${formatQuantity(scaled.quantity)} ${scaled.measurementUnit.label}$content  ${scaled.name}$cond",
                 style = MaterialTheme.typography.bodyLarge,
             )
             if (original.alternativeNames.isNotEmpty()) {

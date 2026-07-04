@@ -2,19 +2,47 @@ package de.drazil.foodio.ui
 
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
@@ -243,24 +271,122 @@ private val bottomBarEntries = listOf(
     Triple(Dest.PORTAL, R.drawable.ic_explore, R.string.nav_portal),
 )
 
+// Maße nach Material-3-Spezifikation der Navigation Bar.
+private val BarHeight = 80.dp
+private val IndicatorWidth = 64.dp
+private val IndicatorHeight = 32.dp
+private val IndicatorTopOffset = 16.dp
+
+/**
+ * Eigene Bottom-Bar statt [androidx.compose.material3.NavigationBar]: Dort hat
+ * jeder Eintrag seinen eigenen Indikator, der nur ein-/ausblendet. Hier gibt es
+ * genau eine Highlight-Pille, die per Feder-Animation zum gewählten Eintrag
+ * gleitet; Icon-Farbe und -Größe blenden weich mit.
+ */
 @Composable
 private fun FoodioBottomBar(navController: NavHostController, currentRoute: String?) {
-    NavigationBar {
-        bottomBarEntries.forEach { (route, icon, label) ->
-            NavigationBarItem(
-                selected = currentRoute == route,
-                onClick = {
-                    if (currentRoute != route) {
-                        navController.navigate(route) {
-                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
-                            launchSingleTop = true
-                            restoreState = true
+    val selectedIndex = bottomBarEntries.indexOfFirst { it.first == currentRoute }
+
+    Surface(
+        color = NavigationBarDefaults.containerColor,
+        tonalElevation = NavigationBarDefaults.Elevation,
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(NavigationBarDefaults.windowInsets)
+                .height(BarHeight),
+        ) {
+            val itemWidth = maxWidth / bottomBarEntries.size
+
+            if (selectedIndex >= 0) {
+                val indicatorX by animateDpAsState(
+                    targetValue = itemWidth * selectedIndex + (itemWidth - IndicatorWidth) / 2,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioLowBouncy,
+                        stiffness = Spring.StiffnessMediumLow,
+                    ),
+                    label = "indicatorX",
+                )
+                Box(
+                    modifier = Modifier
+                        .offset(x = indicatorX, y = IndicatorTopOffset)
+                        .size(IndicatorWidth, IndicatorHeight)
+                        .background(MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+                )
+            }
+
+            Row(modifier = Modifier.fillMaxSize().selectableGroup()) {
+                bottomBarEntries.forEachIndexed { index, (route, icon, label) ->
+                    val selected = index == selectedIndex
+                    val blue = colorResource(R.color.blue)
+                    val iconTint by animateColorAsState(
+                        targetValue = if (selected) blue else blue.copy(alpha = 0.6f),
+                        animationSpec = tween(durationMillis = 300),
+                        label = "iconTint",
+                    )
+                    val labelColor by animateColorAsState(
+                        targetValue = if (selected) {
+                            MaterialTheme.colorScheme.onSurface
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        animationSpec = tween(durationMillis = 300),
+                        label = "labelColor",
+                    )
+                    val iconScale by animateFloatAsState(
+                        targetValue = if (selected) 1.1f else 1f,
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMediumLow,
+                        ),
+                        label = "iconScale",
+                    )
+
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .selectable(
+                                selected = selected,
+                                // Kein Ripple über die ganze Zelle – die gleitende
+                                // Pille ist das einzige Auswahl-Feedback.
+                                interactionSource = null,
+                                indication = null,
+                                role = Role.Tab,
+                                onClick = {
+                                    if (currentRoute != route) {
+                                        navController.navigate(route) {
+                                            popUpTo(navController.graph.findStartDestination().id) { saveState = true }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
+                                    }
+                                },
+                            ),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Spacer(Modifier.height(IndicatorTopOffset))
+                        Box(
+                            modifier = Modifier.size(IndicatorWidth, IndicatorHeight),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(
+                                painter = painterResource(icon),
+                                contentDescription = stringResource(label),
+                                tint = iconTint,
+                                modifier = Modifier.scale(iconScale),
+                            )
                         }
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(label),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = labelColor,
+                        )
                     }
-                },
-                icon = { Icon(painterResource(icon), contentDescription = stringResource(label)) },
-                label = { Text(stringResource(label)) },
-            )
+                }
+            }
         }
     }
 }

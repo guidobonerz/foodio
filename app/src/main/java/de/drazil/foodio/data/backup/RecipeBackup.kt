@@ -24,6 +24,8 @@ data class RecipeDto(
     val prepTime: String? = null,
     /** Original-Link, falls aus einem Portal übernommen. */
     val sourceUrl: String? = null,
+    /** Lokale Bewertung (1–5, 0 = unbewertet); fehlt in älteren Backups. */
+    val rating: Int = 0,
     /** Zutaten auf Rezept-Ebene (ohne Etappe). */
     val ingredients: List<IngredientDto> = emptyList(),
     /** Etappen samt eigener Zutaten; leer/fehlend bei Rezepten ohne Etappen. */
@@ -47,6 +49,9 @@ data class IngredientDto(
     val alternatives: String? = null,
     /** Zustände (kommagetrennte enum.names von IngredientCondition); null/fehlend = keiner. */
     val conditions: String? = null,
+    /** Inhalt eines Gebindes (z. B. 0,75 Liter je Flasche); null/fehlend = nicht angegeben. */
+    val contentQuantity: Double? = null,
+    val contentUnit: String? = null,
 )
 
 /** Ergebnis eines Imports: neu angelegte und als Duplikat übersprungene Rezepte. */
