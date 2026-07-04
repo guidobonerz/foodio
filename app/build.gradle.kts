@@ -26,6 +26,20 @@ android {
         }
     }
 
+    // Signatur nur, wenn die Umgebungsvariablen gesetzt sind (CI-Release-Build
+    // über GitHub Actions). Lokale Builds bleiben davon unberührt.
+    val releaseKeystoreFile = System.getenv("RELEASE_KEYSTORE_FILE")
+    if (releaseKeystoreFile != null) {
+        signingConfigs {
+            create("release") {
+                storeFile = file(releaseKeystoreFile)
+                storePassword = System.getenv("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("RELEASE_KEY_ALIAS")
+                keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             // R8: kleinerer und schnellerer Code – Performance nur im
@@ -36,6 +50,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            if (releaseKeystoreFile != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
