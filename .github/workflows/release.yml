@@ -4,11 +4,13 @@
 #   - Push eines Tags im Format v* (z. B. v0.1.0)  → Release wird erstellt
 #   - Manuell über "Run workflow" (workflow_dispatch) → APK nur als Artifact
 #
-# Benötigte Repository-Secrets (Settings → Secrets and variables → Actions):
-#   RELEASE_KEYSTORE_BASE64   – Keystore-Datei, base64-kodiert
-#   RELEASE_KEYSTORE_PASSWORD – Passwort des Keystores
-#   RELEASE_KEY_ALIAS         – Alias des Signatur-Keys
-#   RELEASE_KEY_PASSWORD      – Passwort des Keys
+# Benötigte Konfiguration (Settings → Secrets and variables → Actions):
+#   Secrets:
+#     KEYSTORE_BASE64    – Keystore-Datei, base64-kodiert
+#     KEYSTORE_PASSWORD  – Passwort des Keystores
+#     KEY_PASSWORD       – Passwort des Keys
+#   Variables:
+#     KEY_ALIAS          – Alias des Signatur-Keys
 #
 # Keystore einmalig erzeugen und kodieren (PowerShell):
 #   keytool -genkeypair -v -keystore foodio-release.jks -alias foodio `
@@ -43,12 +45,20 @@ jobs:
       - name: Gradle einrichten (mit Cache)
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Keystore aus Secret wiederherstellen
+      - name: Keystore wiederherstellen
         env:
-          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ vars.KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -z "$RELEASE_KEYSTORE_BASE64" ]; then
-            echo "::error::Secret RELEASE_KEYSTORE_BASE64 fehlt – siehe Kommentar am Anfang des Workflows."
+          missing=""
+          for name in RELEASE_KEYSTORE_BASE64 RELEASE_KEYSTORE_PASSWORD \
+                      RELEASE_KEY_ALIAS RELEASE_KEY_PASSWORD; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Fehlende Werte:$missing – siehe Kommentar am Anfang des Workflows."
             exit 1
           fi
           echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release-keystore.jks"
@@ -56,9 +66,9 @@ jobs:
       - name: Release-APK bauen
         env:
           RELEASE_KEYSTORE_FILE: ${{ runner.temp }}/release-keystore.jks
-          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ vars.KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew assembleRelease
 
       - name: APK umbenennen
