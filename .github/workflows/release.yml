@@ -4,13 +4,11 @@
 #   - Push eines Tags im Format v* (z. B. v0.1.0)  → Release wird erstellt
 #   - Manuell über "Run workflow" (workflow_dispatch) → APK nur als Artifact
 #
-# Benötigte Konfiguration (Settings → Secrets and variables → Actions):
-#   Secrets:
-#     KEYSTORE_BASE64    – Keystore-Datei, base64-kodiert
-#     KEYSTORE_PASSWORD  – Passwort des Keystores
-#     KEY_PASSWORD       – Passwort des Keys
-#   Variables:
-#     KEY_ALIAS          – Alias des Signatur-Keys
+# Benötigte Repository-Secrets (Settings → Secrets and variables → Actions → Secrets):
+#   KEYSTORE_BASE64    – Keystore-Datei, base64-kodiert
+#   KEYSTORE_PASSWORD  – Passwort des Keystores
+#   KEY_ALIAS          – Alias des Signatur-Keys
+#   KEY_PASSWORD       – Passwort des Keys
 #
 # Keystore einmalig erzeugen und kodieren (PowerShell):
 #   keytool -genkeypair -v -keystore foodio-release.jks -alias foodio `
@@ -49,7 +47,7 @@ jobs:
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ vars.KEY_ALIAS }}
+          RELEASE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           missing=""
@@ -67,7 +65,7 @@ jobs:
         env:
           RELEASE_KEYSTORE_FILE: ${{ runner.temp }}/release-keystore.jks
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ vars.KEY_ALIAS }}
+          RELEASE_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew assembleRelease
 
