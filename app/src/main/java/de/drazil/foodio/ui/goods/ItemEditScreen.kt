@@ -100,7 +100,8 @@ fun ItemEditScreen(
     }
 
     val showContent = !unit.isMeasure
-    val qtyValid = quantity.toDoubleOrNull()?.let { it > 0 } == true
+    // Im Vorrat ist 0 erlaubt (Bestand aufgebraucht); im Einkauf muss die Menge > 0 sein.
+    val qtyValid = quantity.toDoubleOrNull()?.let { if (isPantry) it >= 0 else it > 0 } == true
     // Inhalt ist optional; wenn etwas eingetragen ist, muss es eine Zahl > 0 sein.
     val contentValid = !showContent || contentQuantity.isBlank() ||
         contentQuantity.toDoubleOrNull()?.let { it > 0 } == true
