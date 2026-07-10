@@ -4,6 +4,7 @@ import de.drazil.foodio.data.remote.Difficulty
 import de.drazil.foodio.data.remote.Diet
 import de.drazil.foodio.data.remote.MaxTime
 import de.drazil.foodio.data.remote.MinRating
+import de.drazil.foodio.data.remote.Nutrition
 import de.drazil.foodio.data.remote.PortalSearchItem
 import de.drazil.foodio.data.remote.RemoteRecipe
 import de.drazil.foodio.data.remote.SourceInfo
@@ -21,6 +22,7 @@ data class PortalUiState(
     val minRating: MinRating = MinRating.ANY,
     val maxTime: MaxTime = MaxTime.ANY,
     val difficulty: Difficulty = Difficulty.ANY,
+    val nutrition: Nutrition = Nutrition.ANY,
     val results: List<PortalSearchItem> = emptyList(),
     val loading: Boolean = false,
     val searched: Boolean = false,
@@ -37,6 +39,7 @@ data class PortalUiState(
             minRating != MinRating.ANY ||
             maxTime != MaxTime.ANY ||
             difficulty != Difficulty.ANY ||
+            nutrition != Nutrition.ANY ||
             selectedSources != defaultSources
 }
 

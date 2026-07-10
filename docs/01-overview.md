@@ -9,6 +9,8 @@ Die App ist **lokal-zuerst** (local-first): Alle Daten liegen auf dem Gerät,
 es ist kein Konto und keine Internetverbindung nötig. Der Nutzer kann seine
 Daten als Backup sichern und wieder importieren.
 
-In der ersten Ausbaustufe wird **nur das Einkaufswagen-Modul** umgesetzt. Das
-Rezepte-Modul ist vorgesehen und wird in [Module](modules.md) grob umrissen,
-aber noch nicht implementiert.
+Umgesetzt sind inzwischen das **Waren-Modul** (Einkaufsliste und Vorrat unter
+einem Dach, getrennt über Tabs), das **Rezepte-Modul**, das **Kochportal**
+(Rezeptsuche in externen Portalen) und ein app-weiter **Barcode-Scan**.
+Details in [Module](modules.md). Einzig der Produkt-Lookup beim Barcode-Scan
+und die Kochportal-Suche brauchen eine Internetverbindung.

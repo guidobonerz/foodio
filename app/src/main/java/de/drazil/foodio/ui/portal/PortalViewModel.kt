@@ -10,6 +10,7 @@ import de.drazil.foodio.R
 import de.drazil.foodio.data.prefs.PortalFilterStore
 import de.drazil.foodio.data.remote.Difficulty
 import de.drazil.foodio.data.remote.Diet
+import de.drazil.foodio.data.remote.Nutrition
 import de.drazil.foodio.data.remote.MaxTime
 import de.drazil.foodio.data.remote.MinRating
 import de.drazil.foodio.data.remote.RecipeFilters
@@ -77,6 +78,7 @@ class PortalViewModel(
             minRating = filterStore.loadMinRating(),
             maxTime = filterStore.loadMaxTime(),
             difficulty = filterStore.loadDifficulty(),
+            nutrition = filterStore.loadNutrition(),
         )
     }
 
@@ -99,6 +101,8 @@ class PortalViewModel(
 
     fun setDifficulty(difficulty: Difficulty) = updateAndPersist { it.copy(difficulty = difficulty) }
 
+    fun setNutrition(nutrition: Nutrition) = updateAndPersist { it.copy(nutrition = nutrition) }
+
     /** Setzt alle Filter (inkl. Quellenauswahl) auf den Standard zurück. */
     fun resetFilters() = updateAndPersist { state ->
         state.copy(
@@ -106,6 +110,7 @@ class PortalViewModel(
             minRating = MinRating.ANY,
             maxTime = MaxTime.ANY,
             difficulty = Difficulty.ANY,
+            nutrition = Nutrition.ANY,
             selectedSources = state.sources.filter { it.enabled }.map { it.id }.toSet(),
         )
     }
@@ -124,6 +129,7 @@ class PortalViewModel(
                 minRating = state.minRating,
                 maxTime = state.maxTime,
                 difficulty = state.difficulty,
+                nutrition = state.nutrition,
             )
         }
     }
@@ -139,6 +145,7 @@ class PortalViewModel(
             minRating = state.minRating,
             maxTime = state.maxTime,
             difficulty = state.difficulty,
+            nutrition = state.nutrition,
         )
         viewModelScope.launch {
             runCatching { repo.search(query, state.selectedSources, filters) }

@@ -21,6 +21,7 @@ object SearchQuery {
             dietKeyword(filters.diet),
             timeKeyword(filters.maxTime),
             difficultyKeyword(filters.difficulty),
+            nutritionKeyword(filters.nutrition),
         ).joinToString(" ")
 
     private fun dietKeyword(diet: Diet): String? = when (diet) {
@@ -39,5 +40,13 @@ object SearchQuery {
     private fun difficultyKeyword(difficulty: Difficulty): String? = when (difficulty) {
         Difficulty.EASY -> "einfach"
         Difficulty.ANY, Difficulty.MEDIUM, Difficulty.HARD -> null
+    }
+
+    // Die deutschen Rezeptportale taggen ihre Rezepte mit genau diesen Begriffen.
+    private fun nutritionKeyword(nutrition: Nutrition): String? = when (nutrition) {
+        Nutrition.ANY -> null
+        Nutrition.LOW_CALORIE -> "kalorienarm"
+        Nutrition.HIGH_PROTEIN -> "eiweißreich"
+        Nutrition.LOW_CARB -> "low carb"
     }
 }

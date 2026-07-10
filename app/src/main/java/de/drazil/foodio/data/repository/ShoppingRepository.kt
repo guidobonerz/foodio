@@ -68,5 +68,26 @@ class ShoppingRepository(store: BoxStore) {
 
     fun upsertShop(shop: Shop): Long = shopBox.put(shop)
 
-    fun deleteShop(shopId: Long) = shopBox.remove(shopId)
+    /**
+     * Liefert die ID des Shops mit diesem Namen (Groß-/Kleinschreibung egal)
+     * oder legt ihn neu an – z. B. für den beim Barcode-Scan gefundenen Laden.
+     */
+    fun findOrCreateShop(name: String): Long? {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return null
+        val existing = shopBox.all.firstOrNull { it.name.trim().equals(trimmed, ignoreCase = true) }
+        return existing?.id ?: shopBox.put(Shop(name = trimmed))
+    }
+
+    /**
+     * Entfernt einen Shop und löst vorher dessen Zuordnung auf allen
+     * Einkaufs-Artikeln – die Artikel selbst bleiben erhalten. Zuordnungen
+     * auf Vorrat-Einträgen löst das PantryRepository (gleicher Shop-Stamm).
+     */
+    fun deleteShop(shopId: Long) {
+        val referencing = itemBox.query(ShoppingItem_.shopId.equal(shopId)).build().use { it.find() }
+        referencing.forEach { it.shopTarget = null }
+        itemBox.put(referencing)
+        shopBox.remove(shopId)
+    }
 }

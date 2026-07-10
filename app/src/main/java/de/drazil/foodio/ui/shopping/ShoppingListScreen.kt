@@ -1,5 +1,6 @@
 package de.drazil.foodio.ui.shopping
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,12 +11,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,87 +22,86 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import de.drazil.foodio.R
+import de.drazil.foodio.data.model.MeasurementUnit
+import de.drazil.foodio.ui.common.formatQuantity
+import de.drazil.foodio.ui.components.ActionsSheet
 import de.drazil.foodio.ui.components.DeleteConfirmDialog
 import de.drazil.foodio.ui.components.deleteConfirmMessage
 import de.drazil.foodio.ui.components.EmptyState
 import de.drazil.foodio.ui.components.FoodioCheckbox
-import de.drazil.foodio.ui.components.FoodioFab
-import de.drazil.foodio.ui.components.FoodioScaffold
 import de.drazil.foodio.ui.components.RowIconButton
 import de.drazil.foodio.ui.components.SectionHeader
+import de.drazil.foodio.ui.components.SheetAction
 import de.drazil.foodio.ui.theme.BrandBlue
 import de.drazil.foodio.ui.theme.BrandRed
 import de.drazil.foodio.ui.theme.Dimens
 
-/** Einkaufsliste (vormals ShoppingListFragment). */
+/**
+ * Einkaufs-Tab des Waren-Moduls (vormals eigener Screen). Nur hier werden die
+ * offenen Artikel nach Shop gruppiert; Top-Bar, FAB und der Dialog „Erledigte
+ * entfernen" liegen beim umgebenden [de.drazil.foodio.ui.goods.GoodsScreen].
+ */
 @Composable
-fun ShoppingListScreen(
-    onAddItem: () -> Unit,
+fun ShoppingTab(
+    viewModel: ShoppingViewModel,
     onEditItem: (Long) -> Unit,
-    viewModel: ShoppingViewModel = viewModel(factory = ShoppingViewModel.Factory),
+    modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var pendingDelete by remember { mutableStateOf<ShoppingRowUi?>(null) }
-    var confirmClear by remember { mutableStateOf(false) }
-    FoodioScaffold(
-        title = stringResource(R.string.app_name),
-        actions = {
-            if (state.doneItems.isNotEmpty()) {
-                IconButton(onClick = { confirmClear = true }) {
-                    Icon(
-                        painter = painterResource(R.drawable.ic_delete_sweep),
-                        contentDescription = stringResource(R.string.action_clear_done),
-                    )
-                }
-            }
-        },
-        floatingActionButton = {
-            FoodioFab(
-                onClick = onAddItem,
-                icon = painterResource(R.drawable.ic_add),
-                contentDescription = stringResource(R.string.action_add_item),
+    // Eintrag, dessen Aktions-Sheet (Drei-Punkte-Menü) gerade offen ist.
+    var actionsItem by remember { mutableStateOf<ShoppingRowUi?>(null) }
+
+    if (state.isEmpty && !state.loading) {
+        Box(modifier) {
+            EmptyState(
+                title = stringResource(R.string.empty_title),
+                subtitle = stringResource(R.string.empty_subtitle),
             )
-        },
-    ) { padding ->
-        if (state.isEmpty && !state.loading) {
-            Box(Modifier.fillMaxSize().padding(padding)) {
-                EmptyState(
-                    title = stringResource(R.string.empty_title),
-                    subtitle = stringResource(R.string.empty_subtitle),
-                )
-            }
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize().padding(padding),
-                contentPadding = PaddingValues(bottom = Dimens.ListBottomPadding),
-            ) {
-                items(state.openItems, key = { it.id }) { item ->
+        }
+    } else {
+        LazyColumn(
+            modifier = modifier,
+            contentPadding = PaddingValues(bottom = Dimens.ListBottomPadding),
+        ) {
+            // Offene Artikel nach Shop gruppiert (analog Rezept-Etappen):
+            // Artikel ohne Shop zuerst, dann je Shop ein Abschnitt.
+            state.openGroups.forEach { group ->
+                if (group.shopName != null) {
+                    item(key = "shop_${group.shopName}") {
+                        ShopHeader(group.shopName)
+                    }
+                }
+                items(group.items, key = { it.id }) { item ->
                     ShoppingRow(
                         item = item,
+                        // Shop steht schon in der Kopfzeile des Abschnitts.
+                        showShop = group.shopName == null,
                         onToggle = { viewModel.toggleDone(item) },
                         onEdit = { onEditItem(item.id) },
-                        onDelete = { pendingDelete = item },
+                        onShowActions = { actionsItem = item },
                     )
                 }
-                if (state.doneItems.isNotEmpty()) {
-                    item(key = "done_header") {
-                        SectionHeader(stringResource(R.string.section_done))
-                    }
-                    items(state.doneItems, key = { it.id }) { item ->
-                        ShoppingRow(
-                            item = item,
-                            onToggle = { viewModel.toggleDone(item) },
-                            onEdit = { onEditItem(item.id) },
-                            onDelete = { pendingDelete = item },
-                        )
-                    }
+            }
+            if (state.doneItems.isNotEmpty()) {
+                item(key = "done_header") {
+                    SectionHeader(stringResource(R.string.section_done))
+                }
+                items(state.doneItems, key = { it.id }) { item ->
+                    ShoppingRow(
+                        item = item,
+                        showShop = true,
+                        onToggle = { viewModel.toggleDone(item) },
+                        onEdit = { onEditItem(item.id) },
+                        onShowActions = { actionsItem = item },
+                    )
                 }
             }
         }
@@ -116,37 +114,80 @@ fun ShoppingListScreen(
         onDismiss = { pendingDelete = null },
     )
 
-    if (confirmClear) {
-        AlertDialog(
-            onDismissRequest = { confirmClear = false },
-            title = { Text(stringResource(R.string.confirm_delete_title)) },
-            text = { Text(stringResource(R.string.confirm_clear_done)) },
-            confirmButton = {
-                TextButton(onClick = { viewModel.clearDone(); confirmClear = false }) {
-                    Text(stringResource(R.string.action_delete), color = BrandRed)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.action_cancel)) }
-            },
-        )
+    actionsItem?.let { item ->
+        ActionsSheet(
+            title = item.name.ifBlank { stringResource(R.string.item_unnamed) },
+            onDismiss = { actionsItem = null },
+        ) {
+            SheetAction(
+                icon = painterResource(R.drawable.ic_edit),
+                label = stringResource(R.string.action_edit),
+                tint = BrandBlue,
+                onClick = {
+                    actionsItem = null
+                    onEditItem(item.id)
+                },
+            )
+            SheetAction(
+                icon = painterResource(R.drawable.ic_delete),
+                label = stringResource(R.string.action_delete),
+                tint = BrandRed,
+                onClick = {
+                    pendingDelete = item
+                    actionsItem = null
+                },
+            )
+        }
+    }
+}
+
+/** Abschnitts-Kopfzeile eines Shops (analog zur Etappen-Überschrift im Rezept). */
+@Composable
+private fun ShopHeader(name: String) {
+    Column(Modifier.fillMaxWidth()) {
+        HorizontalDivider(Modifier.padding(horizontal = Dimens.SmallGap, vertical = Dimens.TinyGap))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = Dimens.SmallGap),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_storefront),
+                contentDescription = null,
+                tint = BrandBlue,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(
+                text = name,
+                style = MaterialTheme.typography.titleMedium,
+                color = BrandBlue,
+                modifier = Modifier.padding(start = Dimens.TinyGap),
+            )
+        }
     }
 }
 
 @Composable
 private fun ShoppingRow(
     item: ShoppingRowUi,
+    showShop: Boolean,
     onToggle: () -> Unit,
     onEdit: () -> Unit,
-    onDelete: () -> Unit,
+    onShowActions: () -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable(onClick = onEdit)
             .padding(horizontal = Dimens.SmallGap, vertical = Dimens.TinyGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FoodioCheckbox(checked = item.isDone, onCheckedChange = { onToggle() })
+        // Größer als der Material-Standard (20 dp), damit das Abhaken beim
+        // Einkaufen gut trifft; die Skalierung bleibt im 48-dp-Touch-Bereich.
+        FoodioCheckbox(
+            checked = item.isDone,
+            onCheckedChange = { onToggle() },
+            modifier = Modifier.scale(1.8f),
+        )
         Column(Modifier.weight(1f)) {
             Text(
                 text = item.name.ifBlank { stringResource(R.string.item_unnamed) },
@@ -154,12 +195,22 @@ private fun ShoppingRow(
                 textDecoration = if (item.isDone) TextDecoration.LineThrough else null,
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // Gebinde-Inhalt und Zustände anhängen (analog zur Vorrat-Zeile,
+                // z. B. „1 Flasche à 0,75 Liter  ·  frisch").
+                val content = item.contentQuantity?.let { cq ->
+                    " " + stringResource(
+                        R.string.content_per_unit_label,
+                        formatQuantity(cq),
+                        (item.contentUnit ?: MeasurementUnit.LITER).label,
+                    )
+                }.orEmpty()
+                val suffix = item.conditionsLabel?.let { "  ·  $it" }.orEmpty()
                 Text(
-                    text = item.quantityLabel,
+                    text = "${item.quantityLabel}$content$suffix",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (item.shopName != null) {
+                if (showShop && item.shopName != null) {
                     Icon(
                         painter = painterResource(R.drawable.ic_storefront),
                         contentDescription = null,
@@ -177,7 +228,7 @@ private fun ShoppingRow(
                 }
             }
         }
-        RowIconButton(painterResource(R.drawable.ic_edit), stringResource(R.string.action_edit), BrandBlue, onEdit)
-        RowIconButton(painterResource(R.drawable.ic_delete), stringResource(R.string.action_delete), BrandRed, onDelete)
+        // Alle Aktionen stecken hinter dem Drei-Punkte-Menü (Aktions-Sheet).
+        RowIconButton(painterResource(R.drawable.ic_more_vert), stringResource(R.string.action_more), BrandBlue, onShowActions)
     }
 }

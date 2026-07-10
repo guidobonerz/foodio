@@ -22,6 +22,8 @@ data class RecipeDto(
     val servings: Int = 4,
     val difficulty: String? = null,
     val prepTime: String? = null,
+    /** Nährwerte als Freitext; null/fehlend in älteren Backups. */
+    val nutrition: String? = null,
     /** Original-Link, falls aus einem Portal übernommen. */
     val sourceUrl: String? = null,
     /** Lokale Bewertung (1–5, 0 = unbewertet); fehlt in älteren Backups. */

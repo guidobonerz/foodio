@@ -6,6 +6,7 @@ import de.drazil.foodio.data.remote.Difficulty
 import de.drazil.foodio.data.remote.Diet
 import de.drazil.foodio.data.remote.MaxTime
 import de.drazil.foodio.data.remote.MinRating
+import de.drazil.foodio.data.remote.Nutrition
 
 /**
  * Persistiert die Filter-Auswahl des Kochportals (Quellenauswahl + Filter) über
@@ -36,6 +37,7 @@ class PortalFilterStore(context: Context) {
     fun loadMinRating(): MinRating = prefs.readEnum(KEY_RATING, MinRating.ANY)
     fun loadMaxTime(): MaxTime = prefs.readEnum(KEY_TIME, MaxTime.ANY)
     fun loadDifficulty(): Difficulty = prefs.readEnum(KEY_DIFFICULTY, Difficulty.ANY)
+    fun loadNutrition(): Nutrition = prefs.readEnum(KEY_NUTRITION, Nutrition.ANY)
 
     /** Speichert die komplette Filter-Auswahl in einem Rutsch. */
     fun save(
@@ -44,6 +46,7 @@ class PortalFilterStore(context: Context) {
         minRating: MinRating,
         maxTime: MaxTime,
         difficulty: Difficulty,
+        nutrition: Nutrition,
     ) {
         prefs.edit()
             .putStringSet(KEY_SOURCES, selectedSources)
@@ -51,6 +54,7 @@ class PortalFilterStore(context: Context) {
             .putString(KEY_RATING, minRating.name)
             .putString(KEY_TIME, maxTime.name)
             .putString(KEY_DIFFICULTY, difficulty.name)
+            .putString(KEY_NUTRITION, nutrition.name)
             .apply()
     }
 
@@ -66,5 +70,6 @@ class PortalFilterStore(context: Context) {
         private const val KEY_RATING = "min_rating"
         private const val KEY_TIME = "max_time"
         private const val KEY_DIFFICULTY = "difficulty"
+        private const val KEY_NUTRITION = "nutrition"
     }
 }

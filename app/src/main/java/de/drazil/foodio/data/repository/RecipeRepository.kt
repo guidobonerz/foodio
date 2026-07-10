@@ -171,6 +171,7 @@ class RecipeRepository(private val store: BoxStore) {
             servings = original.servings,
             difficulty = original.difficulty,
             prepTime = original.prepTime,
+            nutrition = original.nutrition,
             sourceUrl = original.sourceUrl,
             rating = original.rating,
         )

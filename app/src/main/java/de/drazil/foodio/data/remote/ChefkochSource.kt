@@ -42,6 +42,7 @@ class ChefkochSource(
             ingredients = ChefkochMapper.toIngredients(dto),
             difficulty = ChefkochMapper.toDifficulty(dto),
             prepTime = ChefkochMapper.toPrepTime(dto),
+            nutrition = ChefkochMapper.toNutrition(dto),
             sourceUrl = "https://www.chefkoch.de/rezepte/${dto.id}/",
         )
     }

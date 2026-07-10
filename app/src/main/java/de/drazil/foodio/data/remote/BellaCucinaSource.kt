@@ -83,6 +83,7 @@ class BellaCucinaSource(
             ingredients = BellaCucinaParser.parseIngredients(text),
             difficulty = BellaCucinaParser.parseDifficulty(text),
             prepTime = BellaCucinaParser.parsePrepTime(text),
+            nutrition = BellaCucinaParser.parseNutrition(text),
             sourceUrl = url,
         )
     }

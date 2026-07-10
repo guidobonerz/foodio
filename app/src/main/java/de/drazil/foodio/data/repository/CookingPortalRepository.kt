@@ -75,6 +75,7 @@ class CookingPortalRepository(
             servings = remote.servings.coerceAtLeast(1),
             difficulty = remote.difficulty,
             prepTime = remote.prepTime,
+            nutrition = remote.nutrition,
             sourceUrl = remote.sourceUrl,
         )
         // Rezept, Etappen und Zutaten in einer Transaktion: schneller als viele

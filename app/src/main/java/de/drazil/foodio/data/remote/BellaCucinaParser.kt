@@ -94,6 +94,15 @@ object BellaCucinaParser {
             ?: valueAfterLabel(text, "Arbeitszeit")
             ?: valueAfterLabel(text, "Gesamtzeit")
 
+    /**
+     * Nährwerte aus einer „Nährwerte:"-/„Kalorien:"-Zeile. Bei der reinen
+     * Kalorienzeile wird das Label vorangestellt, damit der Wert – wie die
+     * Zeilen der anderen Quellen – selbsterklärend bleibt.
+     */
+    fun parseNutrition(text: String): String? =
+        valueAfterLabel(text, "Nährwert")
+            ?: valueAfterLabel(text, "Kalorien")?.let { "Kalorien: $it" }
+
     /** Wert hinter „Label:" der ersten passenden Zeile (oder null). */
     private fun valueAfterLabel(text: String, label: String): String? =
         text.lineSequence()

@@ -31,6 +31,12 @@ class JsonLdRecipeParserTest {
               "recipeYield": "4 Portionen",
               "totalTime": "PT1H30M",
               "recipeIngredient": ["500 g Mehl", "2 Eier", "1 Prise Salz"],
+              "nutrition": {
+                "@type": "NutritionInformation",
+                "calories": "650 kcal",
+                "fatContent": "32 g",
+                "proteinContent": "38 g"
+              },
               "recipeInstructions": [
                 { "@type": "HowToStep", "text": "Den Teig <b>kneten</b>." },
                 { "@type": "HowToStep", "text": "30 Minuten backen." }
@@ -52,6 +58,12 @@ class JsonLdRecipeParserTest {
         assertEquals("https://img.example/lasagne-960.jpg", r.imageUrl)
         assertEquals(4, r.servings)
         assertEquals("1 Std. 30 Min.", r.prepTime)
+    }
+
+    @Test
+    fun `nutrition information is formatted as a readable line`() {
+        val r = JsonLdRecipeParser.parse(graphPage, "kochbar", "ID1")!!
+        assertEquals("Kalorien: 650 kcal · Fett: 32 g · Eiweiß: 38 g", r.nutrition)
     }
 
     @Test

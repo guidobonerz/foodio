@@ -13,11 +13,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
@@ -38,6 +36,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -50,11 +49,11 @@ import de.drazil.foodio.ui.components.loadSteps
 import de.drazil.foodio.ui.components.DeleteConfirmDialog
 import de.drazil.foodio.ui.components.deleteConfirmMessage
 import de.drazil.foodio.ui.components.FoodioFab
+import de.drazil.foodio.ui.components.FoodioNumberField
 import de.drazil.foodio.ui.components.FoodioScaffold
 import de.drazil.foodio.ui.components.RowIconButton
 import de.drazil.foodio.ui.components.rememberSnackbarHostState
 import de.drazil.foodio.ui.theme.BrandBlue
-import de.drazil.foodio.ui.theme.BrandOrange
 import de.drazil.foodio.ui.theme.BrandRed
 import de.drazil.foodio.ui.theme.Dimens
 import de.drazil.foodio.util.RecipePrinter
@@ -77,7 +76,7 @@ fun RecipeDetailScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val revision by viewModel.revision.collectAsStateWithLifecycle()
     var detail by remember { mutableStateOf<RecipeDetail?>(null) }
-    var portions by remember { mutableIntStateOf(1) }
+    var portionsText by remember { mutableStateOf("1") }
     var firstLoad by remember { mutableStateOf(true) }
     var tab by remember { mutableIntStateOf(0) }
     val snackbar = rememberSnackbarHostState()
@@ -92,7 +91,7 @@ fun RecipeDetailScreen(
         val loaded = viewModel.loadRecipe(recipeId)
         detail = loaded
         if (loaded != null && firstLoad) {
-            portions = loaded.recipe.servings.coerceAtLeast(1)
+            portionsText = loaded.recipe.servings.coerceAtLeast(1).toString()
             firstLoad = false
         }
     }
@@ -106,6 +105,9 @@ fun RecipeDetailScreen(
     }
 
     val d = detail
+    // Wirksame Portionenzahl: bei leerer/ungültiger Eingabe die Basis-Portionen.
+    val portions = portionsText.toIntOrNull()?.coerceAtLeast(1)
+        ?: (d?.recipe?.servings?.coerceAtLeast(1) ?: 1)
     val hasIngredients = d?.allIngredients?.isNotEmpty() == true
     val title = d?.recipe?.title?.takeIf { it.isNotBlank() } ?: stringResource(R.string.recipe_unnamed)
 
@@ -156,8 +158,8 @@ fun RecipeDetailScreen(
                 RecipeTab(
                     detail = d,
                     portions = portions,
-                    onMinus = { portions = (portions - 1).coerceAtLeast(1) },
-                    onPlus = { portions += 1 },
+                    portionsText = portionsText,
+                    onPortionsTextChange = { portionsText = it },
                     onEditIngredient = { stageId, index -> onEditIngredient(recipeId, stageId, index) },
                     onDeleteIngredient = { stageId, index -> pendingIngredient = stageId to index },
                     onAddIngredientToStage = { stageId -> onAddIngredient(recipeId, stageId) },
@@ -167,7 +169,10 @@ fun RecipeDetailScreen(
                     onMoveStage = { stageId, up -> viewModel.moveStage(recipeId, stageId, up) },
                 )
             } else {
-                PreparationTab(d)
+                PreparationTab(
+                    detail = d,
+                    portions = portions,
+                )
             }
         }
     }
@@ -214,8 +219,8 @@ private fun ingredientNameAt(detail: RecipeDetail?, stageId: Long, index: Int): 
 private fun RecipeTab(
     detail: RecipeDetail,
     portions: Int,
-    onMinus: () -> Unit,
-    onPlus: () -> Unit,
+    portionsText: String,
+    onPortionsTextChange: (String) -> Unit,
     onEditIngredient: (stageId: Long, index: Int) -> Unit,
     onDeleteIngredient: (stageId: Long, index: Int) -> Unit,
     onAddIngredientToStage: (stageId: Long) -> Unit,
@@ -232,30 +237,13 @@ private fun RecipeTab(
             .padding(Dimens.ScreenPadding),
     ) {
         // Portionswähler
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(R.string.recipe_portions_label),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = onMinus, enabled = portions > 1) {
-                Icon(painterResource(R.drawable.ic_remove), stringResource(R.string.action_decrease))
-            }
-            Text(
-                text = portions.toString(),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = Dimens.SmallGap),
-            )
-            FilledIconButton(
-                onClick = onPlus,
-                colors = IconButtonDefaults.filledIconButtonColors(
-                    containerColor = BrandBlue,
-                    contentColor = BrandOrange,
-                ),
-            ) {
-                Icon(painterResource(R.drawable.ic_add), stringResource(R.string.action_increase))
-            }
-        }
+        FoodioNumberField(
+            value = portionsText,
+            onValueChange = onPortionsTextChange,
+            label = stringResource(R.string.recipe_portions_label),
+            keyboardType = KeyboardType.Number,
+            minValue = 1.0,
+        )
         if (portions != base) {
             Text(
                 text = stringResource(R.string.recipe_base_servings, base),
@@ -264,7 +252,11 @@ private fun RecipeTab(
             )
         }
 
-        RecipeMeta(difficulty = detail.recipe.difficulty, prepTime = detail.recipe.prepTime)
+        RecipeMeta(
+            difficulty = detail.recipe.difficulty,
+            prepTime = detail.recipe.prepTime,
+            nutrition = detail.recipe.nutrition,
+        )
 
         detail.recipe.sourceUrl?.takeIf { it.isNotBlank() }?.let { url ->
             val uriHandler = LocalUriHandler.current
@@ -339,8 +331,12 @@ private fun IngredientRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            val cond = scaled.conditionList
-                .takeIf { it.isNotEmpty() }?.joinToString(", ") { it.label }?.let { " ($it)" } ?: ""
+            Text(
+                text = scaled.name.ifBlank { stringResource(R.string.field_ingredient_name) },
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            val conditions = scaled.conditionList
+            val suffix = if (conditions.isNotEmpty()) "  ·  ${conditions.joinToString(", ") { it.label }}" else ""
             // Gebinde-Inhalt (z. B. „à 0,75 Liter") skaliert nicht mit den
             // Portionen – er beschreibt das einzelne Gebinde.
             val content = original.contentQuantity?.let { cq ->
@@ -351,8 +347,9 @@ private fun IngredientRow(
                 )
             }.orEmpty()
             Text(
-                text = "${formatQuantity(scaled.quantity)} ${scaled.measurementUnit.label}$content  ${scaled.name}$cond",
-                style = MaterialTheme.typography.bodyLarge,
+                text = "${formatQuantity(scaled.quantity)} ${scaled.measurementUnit.label}$content$suffix",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (original.alternativeNames.isNotEmpty()) {
                 Text(
@@ -469,13 +466,20 @@ private fun buildRecipeHtml(context: Context, detail: RecipeDetail): String {
         add("${context.getString(R.string.recipe_portions_label)}: ${r.servings}")
         if (!r.difficulty.isNullOrBlank()) add("${context.getString(R.string.recipe_difficulty)}: ${esc(r.difficulty!!)}")
         if (!r.prepTime.isNullOrBlank()) add("${context.getString(R.string.recipe_prep_time)}: ${esc(r.prepTime!!)}")
+        if (!r.nutrition.isNullOrBlank()) add(esc(r.nutrition!!))
     }.joinToString(" · ")
 
     val ingredients = detail.ingredients.joinToString("") { ing ->
         "<li>${esc(formatQuantity(ing.quantity))} ${esc(ing.measurementUnit.label)} ${esc(ing.name)}</li>"
     }
-    // Zubereitung ist bei bearbeiteten Rezepten HTML, sonst Klartext mit Zeilenumbrüchen.
-    fun stepsToHtml(s: String) = if (s.contains('<') && s.contains('>')) s else esc(s).replace("\n", "<br>")
+    // Zubereitung ist bei bearbeiteten Rezepten HTML, sonst Klartext mit
+    // Zeilenumbrüchen. Mengen-Platzhalter vorher auf die Basis-Portionen
+    // auflösen, damit im Druck echte Mengen statt `{{…}}` stehen.
+    val allIngredients = detail.allIngredients
+    fun stepsToHtml(s: String): String {
+        val resolved = substituteAmounts(s, allIngredients, r.servings, r.servings)
+        return if (resolved.contains('<') && resolved.contains('>')) resolved else esc(resolved).replace("\n", "<br>")
+    }
     val stepsHtml = stepsToHtml(r.steps)
 
     // Etappen: je Etappe Überschrift (Titel + Dauer), eigene Zutaten und Schritte.
@@ -514,10 +518,10 @@ private fun buildRecipeHtml(context: Context, detail: RecipeDetail): String {
     """.trimIndent()
 }
 
-/** Zeigt optionale Zusatzangaben (Schwierigkeit, Zubereitungszeit), falls vorhanden. */
+/** Zeigt optionale Zusatzangaben (Schwierigkeit, Zubereitungszeit, Nährwerte), falls vorhanden. */
 @Composable
-private fun RecipeMeta(difficulty: String?, prepTime: String?) {
-    if (difficulty.isNullOrBlank() && prepTime.isNullOrBlank()) return
+private fun RecipeMeta(difficulty: String?, prepTime: String?, nutrition: String?) {
+    if (difficulty.isNullOrBlank() && prepTime.isNullOrBlank() && nutrition.isNullOrBlank()) return
     Column(Modifier.padding(top = Dimens.SmallGap)) {
         if (!difficulty.isNullOrBlank()) {
             Text(
@@ -533,28 +537,60 @@ private fun RecipeMeta(difficulty: String?, prepTime: String?) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        // Nährwerte sind bereits selbsterklärend („Kalorien: 250 kcal · …") –
+        // ohne zusätzliches Label davor.
+        if (!nutrition.isNullOrBlank()) {
+            Text(
+                text = nutrition,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
 @Composable
-private fun PreparationTab(detail: RecipeDetail) {
+private fun PreparationTab(
+    detail: RecipeDetail,
+    portions: Int,
+) {
+    val base = detail.recipe.servings.coerceAtLeast(1)
+    // Gleiche Zutatenbasis wie im Zutaten-Tab; alle Zutaten sind über Mengen-
+    // Platzhalter im Text referenzierbar (Rezept-Ebene und Etappen).
+    val allIngredients = detail.allIngredients
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(Dimens.ScreenPadding),
     ) {
+        // Kein eigener Portionswähler: Die Portionen werden im Zutaten-Tab
+        // gewählt, der Wert gilt für beide Tabs und skaliert auch die
+        // Mengen-Platzhalter in diesem Text. Der Hinweis bleibt, damit
+        // erkennbar ist, dass die Mengen von der Vorlage abweichen.
+        if (portions != base) {
+            Text(
+                text = stringResource(R.string.recipe_base_servings, base),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = Dimens.SmallGap),
+            )
+        }
+
         val steps = detail.recipe.steps
         val hasRecipeSteps = steps.isNotBlank()
         if (hasRecipeSteps) {
-            // Zubereitung als formatierten Rich-Text rendern (HTML bzw. Klartext).
+            // Zubereitung als formatierten Rich-Text rendern (HTML bzw. Klartext);
+            // Mengen-Platzhalter vorher auf die gewählten Portionen auflösen.
             val richState = rememberRichTextState()
-            LaunchedEffect(steps) { richState.loadSteps(steps) }
+            LaunchedEffect(steps, portions, allIngredients) {
+                richState.loadSteps(substituteAmounts(steps, allIngredients, base, portions))
+            }
             RichText(state = richState)
         }
         // Zubereitungsschritte je Etappe (in Reihenfolge).
         detail.stages.forEach { sw ->
-            key(sw.stage.id) { StageSteps(sw.stage) }
+            key(sw.stage.id) { StageSteps(sw.stage, allIngredients, base, portions) }
         }
         if (!hasRecipeSteps && detail.stages.isEmpty()) {
             Text(
@@ -567,7 +603,12 @@ private fun PreparationTab(detail: RecipeDetail) {
 
 /** Titel/Dauer einer Etappe plus ihre Zubereitungsschritte (Rich-Text). */
 @Composable
-private fun StageSteps(stage: de.drazil.foodio.data.model.RecipeStage) {
+private fun StageSteps(
+    stage: de.drazil.foodio.data.model.RecipeStage,
+    allIngredients: List<RecipeIngredient>,
+    base: Int,
+    portions: Int,
+) {
     Column(Modifier.padding(top = Dimens.FieldGap)) {
         Text(
             text = stage.title.ifBlank { stringResource(R.string.stage_unnamed) },
@@ -584,7 +625,9 @@ private fun StageSteps(stage: de.drazil.foodio.data.model.RecipeStage) {
         }
         if (stage.steps.isNotBlank()) {
             val rich = rememberRichTextState()
-            LaunchedEffect(stage.steps) { rich.loadSteps(stage.steps) }
+            LaunchedEffect(stage.steps, portions, allIngredients) {
+                rich.loadSteps(substituteAmounts(stage.steps, allIngredients, base, portions))
+            }
             RichText(state = rich)
         }
     }

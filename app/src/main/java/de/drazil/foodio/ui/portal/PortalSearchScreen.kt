@@ -25,6 +25,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -59,12 +60,14 @@ import de.drazil.foodio.data.remote.KuechengoetterSource
 import de.drazil.foodio.data.remote.MarcelPaaSource
 import de.drazil.foodio.data.remote.MaxTime
 import de.drazil.foodio.data.remote.MinRating
+import de.drazil.foodio.data.remote.Nutrition
 import de.drazil.foodio.data.remote.PortalSearchItem
 import de.drazil.foodio.data.remote.RezeptweltSource
 import de.drazil.foodio.data.remote.SourceInfo
 import de.drazil.foodio.ui.components.EmptyState
 import de.drazil.foodio.ui.components.FoodioScaffold
 import de.drazil.foodio.ui.components.FoodioTextField
+import de.drazil.foodio.ui.components.SettingsMenuAction
 import de.drazil.foodio.ui.theme.BrandBlue
 import de.drazil.foodio.ui.theme.BrandOrange
 import de.drazil.foodio.ui.theme.Dimens
@@ -85,6 +88,7 @@ fun PortalSearchScreen(
             onDiet = viewModel::setDiet,
             onTime = viewModel::setMaxTime,
             onDifficulty = viewModel::setDifficulty,
+            onNutrition = viewModel::setNutrition,
             onRating = viewModel::setMinRating,
             onReset = viewModel::resetFilters,
             onApply = {
@@ -97,6 +101,7 @@ fun PortalSearchScreen(
 
     FoodioScaffold(
         title = stringResource(R.string.portal_title),
+        actions = { SettingsMenuAction() },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             SearchBar(
@@ -164,6 +169,18 @@ private fun SearchBar(
             onValueChange = onQueryChange,
             label = stringResource(R.string.portal_search_hint),
             modifier = Modifier.weight(1f),
+            trailingIcon = if (query.isNotEmpty()) {
+                {
+                    IconButton(onClick = { onQueryChange("") }) {
+                        Icon(
+                            painterResource(R.drawable.ic_close),
+                            stringResource(R.string.portal_action_clear_query),
+                        )
+                    }
+                }
+            } else {
+                null
+            },
         )
         Spacer(Modifier.width(Dimens.SmallGap))
         // Aktive Filter werden über die Brand-Färbung des Buttons signalisiert.
@@ -209,6 +226,7 @@ private fun FilterSheet(
     onDiet: (Diet) -> Unit,
     onTime: (MaxTime) -> Unit,
     onDifficulty: (Difficulty) -> Unit,
+    onNutrition: (Nutrition) -> Unit,
     onRating: (MinRating) -> Unit,
     onReset: () -> Unit,
     onApply: () -> Unit,
@@ -249,6 +267,18 @@ private fun FilterSheet(
             }
 
             SingleChoiceSection(
+                title = stringResource(R.string.filter_rating),
+                options = listOf(
+                    MinRating.ANY to stringResource(R.string.rating_any),
+                    MinRating.THREE to stringResource(R.string.rating_min3),
+                    MinRating.FOUR to stringResource(R.string.rating_min4),
+                    MinRating.FOUR_FIVE to stringResource(R.string.rating_min45),
+                ),
+                selected = state.minRating,
+                onSelect = onRating,
+            )
+
+            SingleChoiceSection(
                 title = stringResource(R.string.filter_diet),
                 options = listOf(
                     Diet.ANY to stringResource(R.string.diet_any),
@@ -283,22 +313,22 @@ private fun FilterSheet(
                 onSelect = onDifficulty,
             )
 
+            SingleChoiceSection(
+                title = stringResource(R.string.filter_nutrition),
+                options = listOf(
+                    Nutrition.ANY to stringResource(R.string.nutrition_any),
+                    Nutrition.LOW_CALORIE to stringResource(R.string.nutrition_low_calorie),
+                    Nutrition.HIGH_PROTEIN to stringResource(R.string.nutrition_high_protein),
+                    Nutrition.LOW_CARB to stringResource(R.string.nutrition_low_carb),
+                ),
+                selected = state.nutrition,
+                onSelect = onNutrition,
+            )
+
             Text(
                 text = stringResource(R.string.filter_besteffort_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            SingleChoiceSection(
-                title = stringResource(R.string.filter_rating),
-                options = listOf(
-                    MinRating.ANY to stringResource(R.string.rating_any),
-                    MinRating.THREE to stringResource(R.string.rating_min3),
-                    MinRating.FOUR to stringResource(R.string.rating_min4),
-                    MinRating.FOUR_FIVE to stringResource(R.string.rating_min45),
-                ),
-                selected = state.minRating,
-                onSelect = onRating,
             )
 
             Button(onClick = onApply, modifier = Modifier.fillMaxWidth()) {

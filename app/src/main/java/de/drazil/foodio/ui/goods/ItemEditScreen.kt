@@ -1,0 +1,258 @@
+package de.drazil.foodio.ui.goods
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import de.drazil.foodio.R
+import de.drazil.foodio.data.model.IngredientCondition
+import de.drazil.foodio.data.model.MeasurementUnit
+import de.drazil.foodio.data.model.Shop
+import de.drazil.foodio.ui.common.formatQuantity
+import de.drazil.foodio.ui.components.AutocompleteField
+import de.drazil.foodio.ui.components.ConditionSelector
+import de.drazil.foodio.ui.components.DeleteConfirmDialog
+import de.drazil.foodio.ui.components.deleteConfirmMessage
+import de.drazil.foodio.ui.components.FoodioDropdownField
+import de.drazil.foodio.ui.components.FoodioNumberField
+import de.drazil.foodio.ui.components.FoodioScaffold
+import de.drazil.foodio.ui.components.FoodioTextField
+import de.drazil.foodio.ui.components.PrimaryButton
+import de.drazil.foodio.ui.components.RowIconButton
+import de.drazil.foodio.ui.pantry.PantryViewModel
+import de.drazil.foodio.ui.shopping.ShoppingViewModel
+import de.drazil.foodio.ui.theme.BrandRed
+import de.drazil.foodio.ui.theme.Dimens
+
+/**
+ * Gemeinsames Bearbeiten-Panel des Waren-Moduls (vormals getrennte Screens
+ * für Einkauf und Vorrat): legt Artikel der Einkaufsliste oder Vorrat-Einträge
+ * an bzw. bearbeitet sie. [isPantry] schaltet nur die Ziel-Liste um – die
+ * Felder sind in beiden Modi identisch, inklusive der Gebinde-Felder (z. B.
+ * 0,75 Liter je Flasche) und der Shop-Verwaltung (anlegen und löschen).
+ */
+@Composable
+fun ItemEditScreen(
+    itemId: Long,
+    isPantry: Boolean,
+    onDone: () -> Unit,
+    shoppingViewModel: ShoppingViewModel = viewModel(factory = ShoppingViewModel.Factory),
+    pantryViewModel: PantryViewModel = viewModel(factory = PantryViewModel.Factory),
+) {
+    val isNew = itemId == 0L
+    // Namensvorschläge und Shops kommen aus demselben Stamm; hier durchgängig
+    // über das Pantry-ViewModel bezogen, gebraucht werden sie in beiden Modi.
+    val suggestions by pantryViewModel.nameSuggestions.collectAsStateWithLifecycle()
+    val shops by pantryViewModel.shops.collectAsStateWithLifecycle()
+
+    var name by remember { mutableStateOf("") }
+    var quantity by remember { mutableStateOf("1") }
+    var unit by remember { mutableStateOf(MeasurementUnit.STUECK) }
+    var selectedShopId by remember { mutableStateOf<Long?>(null) }
+    var newShop by remember { mutableStateOf("") }
+    var conditions by remember { mutableStateOf<Set<IngredientCondition>>(emptySet()) }
+    // Inhalt eines Gebindes (z. B. 0,75 Liter je Flasche) – nur relevant,
+    // wenn die gewählte Einheit keine Maßeinheit ist.
+    var contentQuantity by remember { mutableStateOf("") }
+    var contentUnit by remember { mutableStateOf(MeasurementUnit.LITER) }
+    // Shop, dessen Löschung gerade zur Bestätigung ansteht.
+    var pendingShopDelete by remember { mutableStateOf<Shop?>(null) }
+
+    LaunchedEffect(itemId, isPantry) {
+        if (!isNew) {
+            if (isPantry) {
+                pantryViewModel.loadItem(itemId)?.let {
+                    name = it.name
+                    quantity = formatQuantity(it.quantity)
+                    unit = it.measurementUnit
+                    selectedShopId = it.shopTarget?.id
+                    conditions = it.conditionList.toSet()
+                    contentQuantity = it.contentQuantity?.let(::formatQuantity).orEmpty()
+                    contentUnit = it.contentMeasurementUnit ?: MeasurementUnit.LITER
+                }
+            } else {
+                shoppingViewModel.loadItem(itemId)?.let {
+                    name = it.name
+                    quantity = formatQuantity(it.quantity)
+                    unit = it.measurementUnit
+                    selectedShopId = it.shopTarget?.id
+                    conditions = it.conditionList.toSet()
+                    contentQuantity = it.contentQuantity?.let(::formatQuantity).orEmpty()
+                    contentUnit = it.contentMeasurementUnit ?: MeasurementUnit.LITER
+                }
+            }
+        }
+    }
+
+    val showContent = !unit.isMeasure
+    val qtyValid = quantity.toDoubleOrNull()?.let { it > 0 } == true
+    // Inhalt ist optional; wenn etwas eingetragen ist, muss es eine Zahl > 0 sein.
+    val contentValid = !showContent || contentQuantity.isBlank() ||
+        contentQuantity.toDoubleOrNull()?.let { it > 0 } == true
+    val canSave = name.isNotBlank() && qtyValid && contentValid
+
+    val shopOptions: List<Shop?> = remember(shops) { listOf<Shop?>(null) + shops }
+    val selectedShop: Shop? = shops.find { it.id == selectedShopId }
+
+    FoodioScaffold(
+        title = stringResource(
+            when {
+                isPantry && isNew -> R.string.title_new_pantry
+                isPantry -> R.string.title_edit_pantry
+                isNew -> R.string.title_new_item
+                else -> R.string.title_edit_item
+            },
+        ),
+        onBack = onDone,
+    ) { padding ->
+        Column(
+            modifier = Modifier
+                .padding(padding)
+                .padding(Dimens.ScreenPadding)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(Dimens.FieldGap),
+        ) {
+            AutocompleteField(
+                value = name,
+                onValueChange = { name = it },
+                label = stringResource(R.string.field_name),
+                suggestions = suggestions,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(Dimens.FieldGap)) {
+                FoodioNumberField(
+                    value = quantity,
+                    onValueChange = { quantity = it },
+                    label = stringResource(R.string.field_quantity),
+                    modifier = Modifier.weight(2f),
+                    isError = quantity.isNotBlank() && !qtyValid,
+                )
+                FoodioDropdownField(
+                    label = stringResource(R.string.field_unit),
+                    options = MeasurementUnit.entries,
+                    selected = unit,
+                    optionLabel = { it.label },
+                    onSelected = { unit = it },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            // Bei Gebinde-Einheiten (Flasche, Packung, …): optionaler Inhalt
+            // eines Gebindes in einer Maßeinheit (z. B. 0,75 Liter je Flasche).
+            if (showContent) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Dimens.FieldGap)) {
+                    FoodioNumberField(
+                        value = contentQuantity,
+                        onValueChange = { contentQuantity = it },
+                        label = stringResource(R.string.field_content_quantity, unit.label),
+                        modifier = Modifier.weight(2f),
+                        isError = contentQuantity.isNotBlank() && !contentValid,
+                    )
+                    FoodioDropdownField(
+                        label = stringResource(R.string.field_unit),
+                        options = MeasurementUnit.MEASURE,
+                        selected = contentUnit,
+                        optionLabel = { it.label },
+                        onSelected = { contentUnit = it },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            val noShopLabel = stringResource(R.string.shop_none)
+            // Neben dem Shop-Feld lässt sich der gewählte Shop auch wieder
+            // löschen (mit Rückfrage) – Artikel und Vorrat behalten dabei
+            // ihre Einträge, nur die Zuordnung wird gelöst.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SmallGap),
+            ) {
+                FoodioDropdownField(
+                    label = stringResource(R.string.field_shop),
+                    options = shopOptions,
+                    selected = selectedShop,
+                    optionLabel = { it?.name ?: noShopLabel },
+                    onSelected = { selectedShopId = it?.id },
+                    modifier = Modifier.weight(1f),
+                )
+                if (selectedShop != null) {
+                    RowIconButton(
+                        icon = painterResource(R.drawable.ic_delete),
+                        contentDescription = stringResource(R.string.action_delete_shop),
+                        tint = BrandRed,
+                        onClick = { pendingShopDelete = selectedShop },
+                    )
+                }
+            }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Dimens.SmallGap),
+            ) {
+                FoodioTextField(
+                    value = newShop,
+                    onValueChange = { newShop = it },
+                    label = stringResource(R.string.field_new_shop),
+                    modifier = Modifier.weight(1f),
+                )
+                Button(onClick = {
+                    pantryViewModel.addShop(newShop)
+                    newShop = ""
+                }) {
+                    Text(stringResource(R.string.action_add))
+                }
+            }
+            ConditionSelector(
+                selected = conditions,
+                onToggle = { c -> conditions = if (c in conditions) conditions - c else conditions + c },
+            )
+            PrimaryButton(
+                text = stringResource(R.string.action_save),
+                onClick = {
+                    val qty = quantity.toDoubleOrNull() ?: 1.0
+                    val content = if (showContent) contentQuantity.toDoubleOrNull()?.takeIf { it > 0 } else null
+                    if (isPantry) {
+                        pantryViewModel.saveItem(
+                            itemId, name, qty, unit.name, conditions,
+                            shopId = selectedShopId,
+                            contentQuantity = content,
+                            contentUnitName = content?.let { contentUnit.name },
+                        )
+                    } else {
+                        shoppingViewModel.saveItem(
+                            itemId, name, qty, unit.name, selectedShopId, conditions,
+                            contentQuantity = content,
+                            contentUnitName = content?.let { contentUnit.name },
+                        )
+                    }
+                    onDone()
+                },
+                enabled = canSave,
+                icon = painterResource(R.drawable.ic_check),
+                modifier = Modifier.padding(top = Dimens.SmallGap),
+            )
+        }
+    }
+
+    DeleteConfirmDialog(
+        pending = pendingShopDelete,
+        message = { deleteConfirmMessage(it.name) },
+        onConfirm = { shop ->
+            pantryViewModel.deleteShop(shop.id)
+            if (selectedShopId == shop.id) selectedShopId = null
+            pendingShopDelete = null
+        },
+        onDismiss = { pendingShopDelete = null },
+    )
+}

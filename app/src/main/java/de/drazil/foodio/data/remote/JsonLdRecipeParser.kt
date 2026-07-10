@@ -55,6 +55,7 @@ object JsonLdRecipeParser {
             ingredients = derived.recipeIngredients,
             difficulty = recipe.str("difficulty"),
             prepTime = prepTime(recipe),
+            nutrition = NutritionFormat.fromJson(recipe["nutrition"]),
             stages = derived.stages,
         )
     }

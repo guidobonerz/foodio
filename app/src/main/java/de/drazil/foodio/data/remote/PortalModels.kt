@@ -32,6 +32,8 @@ data class RemoteRecipe(
     /** Optionale Zusatzangaben des Portals (z. B. „leicht", „30 Min."). */
     val difficulty: String? = null,
     val prepTime: String? = null,
+    /** Nährwerte als lesbare Zeile (siehe [NutritionFormat]), falls das Portal welche liefert. */
+    val nutrition: String? = null,
     /** Original-Link des Rezepts auf dem Portal (für die Übernahme ins lokale Rezept). */
     val sourceUrl: String? = null,
     /**

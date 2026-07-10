@@ -25,12 +25,20 @@ enum class MaxTime { ANY, MIN_15, MIN_30, MIN_60 }
  */
 enum class Difficulty { ANY, EASY, MEDIUM, HARD }
 
+/**
+ * Nährwert-Ausrichtung. Wie Zeit/Schwierigkeit best-effort über ein
+ * Such-Stichwort ([SearchQuery]) – die Trefferliste der Portale enthält keine
+ * strukturierten Nährwerte, auf die sich clientseitig filtern ließe.
+ */
+enum class Nutrition { ANY, LOW_CALORIE, HIGH_PROTEIN, LOW_CARB }
+
 /** Aktive Filter einer Suche. */
 data class RecipeFilters(
     val diet: Diet = Diet.ANY,
     val minRating: MinRating = MinRating.ANY,
     val maxTime: MaxTime = MaxTime.ANY,
     val difficulty: Difficulty = Difficulty.ANY,
+    val nutrition: Nutrition = Nutrition.ANY,
 )
 
 /**

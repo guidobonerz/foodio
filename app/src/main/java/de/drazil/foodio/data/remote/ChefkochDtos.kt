@@ -2,6 +2,7 @@ package de.drazil.foodio.data.remote
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 /**
  * Serialisierbare DTOs für die (inoffizielle) chefkoch.de-JSON-API
@@ -50,7 +51,13 @@ data class ChefkochRecipeDto(
     val difficulty: Int = 0,
     /** Zeiten in Minuten (Feldnamen unverifiziert; 0 = unbekannt). */
     val preparationTime: Int = 0,
-    val totalTime: Int = 0
+    val totalTime: Int = 0,
+    /**
+     * Nährwerte (Feldname/Form unverifiziert, oft null). Als rohes JSON-Element
+     * gehalten, damit jede Form der API toleriert wird – ausgewertet wird
+     * defensiv in [ChefkochMapper.toNutrition] via [NutritionFormat].
+     */
+    val nutrition: JsonElement? = null
 )
 
 @Serializable

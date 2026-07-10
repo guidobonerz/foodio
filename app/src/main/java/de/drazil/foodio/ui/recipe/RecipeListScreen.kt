@@ -17,20 +17,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -40,28 +38,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
-import com.journeyapps.barcodescanner.ScanContract
-import com.journeyapps.barcodescanner.ScanOptions
-import de.drazil.foodio.PortraitCaptureActivity
 import de.drazil.foodio.R
+import de.drazil.foodio.ui.components.ActionsSheet
 import de.drazil.foodio.ui.components.DeleteConfirmDialog
+import de.drazil.foodio.ui.components.SheetAction
 import de.drazil.foodio.ui.components.deleteConfirmMessage
 import de.drazil.foodio.ui.components.EmptyState
 import de.drazil.foodio.ui.components.FoodioFab
 import de.drazil.foodio.ui.components.FoodioScaffold
 import de.drazil.foodio.ui.components.RowIconButton
+import de.drazil.foodio.ui.components.SettingsMenuAction
 import de.drazil.foodio.ui.components.rememberSnackbarHostState
 import de.drazil.foodio.ui.theme.BrandBlue
 import de.drazil.foodio.ui.theme.BrandRed
@@ -76,6 +71,9 @@ import kotlinx.coroutines.launch
 fun RecipeListScreen(
     onAddRecipe: () -> Unit,
     onOpenRecipe: (Long) -> Unit,
+    onScanQr: () -> Unit,
+    scannedQr: String?,
+    onScannedQrConsumed: () -> Unit,
     viewModel: RecipeViewModel = viewModel(factory = RecipeViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -101,19 +99,19 @@ fun RecipeListScreen(
         }
     }
 
-    // QR-Import: Rezept-QR-Code scannen, JSON-Inhalt importieren (Merge).
-    val scanLauncher = rememberLauncherForActivityResult(ScanContract()) { result ->
-        val content = result.contents
-        if (content != null) scope.launch {
-            val r = runCatching { viewModel.importJson(content) }.getOrNull()
-            snackbar.showSnackbar(
-                when {
-                    r == null -> context.getString(R.string.import_error)
-                    r.skipped > 0 -> context.getString(R.string.import_done_skipped, r.imported, r.skipped)
-                    else -> context.getString(R.string.import_done, r.imported)
-                },
-            )
-        }
+    // QR-Import: Das Scanner-Panel reicht den gescannten Inhalt über
+    // [scannedQr] herein; JSON importieren (Merge), dann das Ergebnis quittieren.
+    LaunchedEffect(scannedQr) {
+        val content = scannedQr ?: return@LaunchedEffect
+        val r = runCatching { viewModel.importJson(content) }.getOrNull()
+        snackbar.showSnackbar(
+            when {
+                r == null -> context.getString(R.string.import_error)
+                r.skipped > 0 -> context.getString(R.string.import_done_skipped, r.imported, r.skipped)
+                else -> context.getString(R.string.import_done, r.imported)
+            },
+        )
+        onScannedQrConsumed()
     }
 
     // JSON-Import: Datei wählen, einlesen, Rezepte anhängen (Merge).
@@ -140,18 +138,7 @@ fun RecipeListScreen(
         title = stringResource(R.string.recipes_title),
         snackbarHostState = snackbar,
         actions = {
-            IconButton(onClick = {
-                scanLauncher.launch(
-                    ScanOptions().apply {
-                        setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-                        setPrompt(context.getString(R.string.scan_qr_prompt))
-                        setBeepEnabled(false)
-                        // Scanner im Hochformat (die Standard-CaptureActivity
-                        // der Bibliothek wäre Querformat).
-                        setCaptureActivity(PortraitCaptureActivity::class.java)
-                    },
-                )
-            }) {
+            IconButton(onClick = onScanQr) {
                 Icon(painterResource(R.drawable.ic_qr_code_scanner), stringResource(R.string.action_scan_qr))
             }
             IconButton(onClick = { importLauncher.launch(arrayOf("application/json")) }) {
@@ -160,6 +147,7 @@ fun RecipeListScreen(
             IconButton(onClick = { exportLauncher.launch("foodio-rezepte.json") }) {
                 Icon(painterResource(R.drawable.ic_file_download), stringResource(R.string.action_export_recipes))
             }
+            SettingsMenuAction()
         },
         floatingActionButton = {
             FoodioFab(
@@ -365,15 +353,6 @@ private fun RecipeRow(
                 text = recipe.title.ifBlank { stringResource(R.string.recipe_unnamed) },
                 style = MaterialTheme.typography.bodyLarge,
             )
-            if (recipe.stepsPreview.isNotBlank()) {
-                Text(
-                    text = recipe.stepsPreview,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
         }
         // Alle Aktionen stecken hinter dem Drei-Punkte-Menü (Aktions-Sheet).
         RowIconButton(painterResource(R.drawable.ic_more_vert), stringResource(R.string.action_more), BrandBlue, onShowActions)
@@ -384,7 +363,6 @@ private fun RecipeRow(
  * Modal-Bottom-Sheet mit den Aktionen eines Rezepts (vorher einzelne Icons in
  * der Listenzeile): Duplizieren, Bewerten, QR-Übertragung, Löschen.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RecipeActionsSheet(
     recipe: RecipeRowUi,
@@ -394,55 +372,33 @@ private fun RecipeActionsSheet(
     onShowQr: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().padding(bottom = Dimens.ScreenPadding)) {
-            Text(
-                text = recipe.title.ifBlank { stringResource(R.string.recipe_unnamed) },
-                style = MaterialTheme.typography.titleMedium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.SmallGap),
-            )
-            SheetAction(
-                icon = painterResource(R.drawable.ic_content_copy),
-                label = stringResource(R.string.action_duplicate),
-                tint = BrandBlue,
-                onClick = onDuplicate,
-            )
-            SheetAction(
-                icon = painterResource(if (recipe.rating > 0) R.drawable.ic_star else R.drawable.ic_star_outline),
-                label = stringResource(R.string.action_rate),
-                tint = BrandYellow,
-                onClick = onRate,
-            )
-            SheetAction(
-                icon = painterResource(R.drawable.ic_qr_code),
-                label = stringResource(R.string.action_show_qr),
-                tint = BrandBlue,
-                onClick = onShowQr,
-            )
-            SheetAction(
-                icon = painterResource(R.drawable.ic_delete),
-                label = stringResource(R.string.action_delete),
-                tint = BrandRed,
-                onClick = onDelete,
-            )
-        }
-    }
-}
-
-/** Eine antippbare Aktionszeile im Sheet: getöntes Icon + Beschriftung. */
-@Composable
-private fun SheetAction(icon: Painter, label: String, tint: Color, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = Dimens.ScreenPadding, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    ActionsSheet(
+        title = recipe.title.ifBlank { stringResource(R.string.recipe_unnamed) },
+        onDismiss = onDismiss,
     ) {
-        Icon(painter = icon, contentDescription = null, tint = tint)
-        Spacer(Modifier.width(Dimens.FieldGap))
-        Text(text = label, style = MaterialTheme.typography.bodyLarge)
+        SheetAction(
+            icon = painterResource(R.drawable.ic_content_copy),
+            label = stringResource(R.string.action_duplicate),
+            tint = BrandBlue,
+            onClick = onDuplicate,
+        )
+        SheetAction(
+            icon = painterResource(if (recipe.rating > 0) R.drawable.ic_star else R.drawable.ic_star_outline),
+            label = stringResource(R.string.action_rate),
+            tint = BrandYellow,
+            onClick = onRate,
+        )
+        SheetAction(
+            icon = painterResource(R.drawable.ic_qr_code),
+            label = stringResource(R.string.action_show_qr),
+            tint = BrandBlue,
+            onClick = onShowQr,
+        )
+        SheetAction(
+            icon = painterResource(R.drawable.ic_delete),
+            label = stringResource(R.string.action_delete),
+            tint = BrandRed,
+            onClick = onDelete,
+        )
     }
 }

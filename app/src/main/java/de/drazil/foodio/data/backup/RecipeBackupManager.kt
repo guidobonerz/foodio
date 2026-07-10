@@ -45,6 +45,7 @@ class RecipeBackupManager(private val repo: RecipeRepository) {
         servings = servings,
         difficulty = difficulty,
         prepTime = prepTime,
+        nutrition = nutrition,
         sourceUrl = sourceUrl,
         rating = rating,
         ingredients = repo.getRecipeIngredients(id).map { it.toDto() },
@@ -83,6 +84,7 @@ class RecipeBackupManager(private val repo: RecipeRepository) {
                 servings = dto.servings.coerceAtLeast(1),
                 difficulty = dto.difficulty,
                 prepTime = dto.prepTime,
+                nutrition = dto.nutrition,
                 sourceUrl = dto.sourceUrl,
                 rating = dto.rating.coerceIn(0, 5),
             )

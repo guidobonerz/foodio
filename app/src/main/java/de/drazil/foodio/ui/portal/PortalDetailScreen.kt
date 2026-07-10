@@ -143,6 +143,14 @@ private fun PreviewContent(recipe: RemoteRecipe) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        // Nährwerte sind bereits selbsterklärend („Kalorien: 250 kcal · …").
+        if (!recipe.nutrition.isNullOrBlank()) {
+            Text(
+                text = recipe.nutrition!!,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
 
         SectionHeader(
             text = stringResource(R.string.section_ingredients),

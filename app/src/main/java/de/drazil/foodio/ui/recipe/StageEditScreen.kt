@@ -2,6 +2,7 @@ package de.drazil.foodio.ui.recipe
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -16,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -26,6 +28,7 @@ import com.mohamedrejeb.richeditor.ui.material3.RichTextEditor
 import de.drazil.foodio.R
 import de.drazil.foodio.ui.components.FoodioScaffold
 import de.drazil.foodio.ui.components.FoodioTextField
+import de.drazil.foodio.ui.components.InsertAmountButton
 import de.drazil.foodio.ui.components.PrimaryButton
 import de.drazil.foodio.ui.components.RichTextToolbar
 import de.drazil.foodio.ui.components.loadSteps
@@ -48,6 +51,8 @@ fun StageEditScreen(
     var titleError by remember { mutableStateOf(false) }
     var duration by remember { mutableStateOf("") }
     val stepsState = rememberRichTextState()
+    // Zutatnamen des Rezepts (Rezept-Ebene + Etappen) für die Mengen-Platzhalter.
+    var ingredientNames by remember { mutableStateOf<List<String>>(emptyList()) }
 
     LaunchedEffect(stageId) {
         if (!isNew) {
@@ -57,6 +62,11 @@ fun StageEditScreen(
                 stepsState.loadSteps(s.steps)
             }
         }
+    }
+
+    LaunchedEffect(recipeId) {
+        ingredientNames = viewModel.loadRecipe(recipeId)?.allIngredients
+            ?.map { it.name.trim() }?.filter { it.isNotEmpty() }?.distinct().orEmpty()
     }
 
     val onSave: () -> Unit = {
@@ -99,7 +109,13 @@ fun StageEditScreen(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            RichTextToolbar(stepsState)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RichTextToolbar(stepsState, modifier = Modifier.weight(1f))
+                InsertAmountButton(
+                    ingredientNames = ingredientNames,
+                    onInsert = { name -> stepsState.addTextAfterSelection(amountPlaceholder(name)) },
+                )
+            }
             RichTextEditor(
                 state = stepsState,
                 modifier = Modifier

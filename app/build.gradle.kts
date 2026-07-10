@@ -99,6 +99,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.okhttp)
     implementation(libs.richeditor.compose)
+    implementation(libs.ksoup.entities)
     implementation(libs.zxing.core)
     implementation(libs.zxing.android.embedded)
 

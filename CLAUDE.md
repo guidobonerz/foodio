@@ -6,7 +6,8 @@ die verbindliche Grundlage – bei Unklarheiten gilt das, was in diesen Dokument
 steht.
 
 **Kurzfassung:** Lokal-zuerst Android-App (Kotlin, Jetpack Compose, MVVM +
-Repository, ObjectBox). Erste Ausbaustufe: nur das Einkaufswagen-Modul.
+Repository, ObjectBox). Module: Waren (Einkauf + Vorrat über Tabs), Rezepte,
+Kochportal; dazu ein app-weiter Barcode-Scan in der Bottom-Bar.
 
 ## Dokumentation
 

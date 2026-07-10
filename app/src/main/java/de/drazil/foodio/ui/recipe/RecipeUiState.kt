@@ -5,27 +5,23 @@ import de.drazil.foodio.data.model.MeasurementUnit
 import de.drazil.foodio.data.model.Recipe
 import de.drazil.foodio.data.model.RecipeIngredient
 import de.drazil.foodio.data.model.RecipeStage
-import de.drazil.foodio.data.remote.HtmlText
 import de.drazil.foodio.ui.common.formatQuantity
 
 /**
  * Unveränderliche, anzeigefertige Zeile der Rezeptliste. Kein ObjectBox-Entity
- * in der UI: alle `val`-Felder machen die Klasse für Compose stabil, und das
- * regex-lastige [HtmlText.stripHtml] läuft einmal im ViewModel (off-main) statt
- * beim Rendern. Enthält bewusst **alle** Rezeptfelder – der Detail-Screen nutzt
- * die Listen-Gleichheit als Reload-Trigger; fehlte ein Feld, blieben Änderungen
- * daran dort unbemerkt.
+ * in der UI: alle `val`-Felder machen die Klasse für Compose stabil. Enthält
+ * bewusst **alle** Rezeptfelder – der Detail-Screen nutzt die Listen-Gleichheit
+ * als Reload-Trigger; fehlte ein Feld, blieben Änderungen daran dort unbemerkt.
  */
 data class RecipeRowUi(
     val id: Long,
     val title: String,
     val steps: String,
-    /** Klartext-Vorschau der Zubereitung (HTML entfernt), leer wenn keine Schritte. */
-    val stepsPreview: String,
     val imagePath: String?,
     val servings: Int,
     val difficulty: String?,
     val prepTime: String?,
+    val nutrition: String?,
     val sourceUrl: String?,
     /** Lokale Bewertung (1–5 Sterne, 0 = unbewertet). */
     val rating: Int,
@@ -36,11 +32,11 @@ fun Recipe.toRowUi(): RecipeRowUi = RecipeRowUi(
     id = id,
     title = title,
     steps = steps,
-    stepsPreview = if (steps.isNotBlank()) HtmlText.stripHtml(steps) else "",
     imagePath = imagePath,
     servings = servings,
     difficulty = difficulty,
     prepTime = prepTime,
+    nutrition = nutrition,
     sourceUrl = sourceUrl,
     rating = rating,
 )

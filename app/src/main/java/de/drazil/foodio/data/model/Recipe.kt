@@ -21,6 +21,8 @@ data class Recipe(
     /** Optionale Zusatzangaben (z. B. aus importierten Rezepten). */
     var difficulty: String? = null,
     var prepTime: String? = null,
+    /** Nährwerte als Freitext (z. B. „Kalorien: 250 kcal · Fett: 10 g"). */
+    var nutrition: String? = null,
     var imagePath: String? = null,
     /** Original-Link, falls das Rezept aus einem Portal übernommen wurde. */
     var sourceUrl: String? = null,

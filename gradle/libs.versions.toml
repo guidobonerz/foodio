@@ -17,6 +17,7 @@ okhttp = "4.12.0"          # kommt transitiv über Coil mit; hier explizit für 
 richeditor = "1.0.0-rc14"  # Compose Rich Editor (Quill-ähnlicher Rich-Text-Editor)
 zxing = "3.5.3"            # QR-Code-Erzeugung (reines Java, kein Android-Abhängigkeit)
 zxingEmbedded = "4.3.0"    # Fertige Scan-Activity (Kamera) für den QR-Import
+ksoup = "0.6.0"            # HTML-Entity-De-/Encoder (transitiv über den Rich-Text-Editor)
 
 junit = "4.13.2"
 androidxJunit = "1.2.1"
@@ -47,6 +48,7 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 coil-compose = { group = "io.coil-kt", name = "coil-compose", version.ref = "coil" }
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 richeditor-compose = { group = "com.mohamedrejeb.richeditor", name = "richeditor-compose", version.ref = "richeditor" }
+ksoup-entities = { group = "com.mohamedrejeb.ksoup", name = "ksoup-entities", version.ref = "ksoup" }
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
 zxing-android-embedded = { group = "com.journeyapps", name = "zxing-android-embedded", version.ref = "zxingEmbedded" }
 

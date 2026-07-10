@@ -2,6 +2,7 @@ package de.drazil.foodio.ui.recipe
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
@@ -15,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -24,8 +26,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.mohamedrejeb.richeditor.model.rememberRichTextState
 import com.mohamedrejeb.richeditor.ui.material3.RichTextEditor
 import de.drazil.foodio.R
+import de.drazil.foodio.ui.components.FoodioNumberField
 import de.drazil.foodio.ui.components.FoodioScaffold
 import de.drazil.foodio.ui.components.FoodioTextField
+import de.drazil.foodio.ui.components.InsertAmountButton
 import de.drazil.foodio.ui.components.PrimaryButton
 import de.drazil.foodio.ui.components.RichTextToolbar
 import de.drazil.foodio.ui.components.loadSteps
@@ -44,8 +48,11 @@ fun RecipeEditScreen(
     val isNew = recipeId == 0L
     var title by remember { mutableStateOf("") }
     var titleError by remember { mutableStateOf(false) }
-    var servings by remember { mutableStateOf("") }
+    // Neue Rezepte starten mit 1 Portion.
+    var servings by remember { mutableStateOf("1") }
     val stepsState = rememberRichTextState()
+    // Zutatnamen für die Mengen-Platzhalter im Zubereitungstext.
+    var ingredientNames by remember { mutableStateOf<List<String>>(emptyList()) }
 
     LaunchedEffect(recipeId) {
         if (!isNew) {
@@ -53,6 +60,8 @@ fun RecipeEditScreen(
                 title = d.recipe.title
                 stepsState.loadSteps(d.recipe.steps)
                 servings = d.recipe.servings.coerceAtLeast(1).toString()
+                ingredientNames = d.allIngredients.map { it.name.trim() }
+                    .filter { it.isNotEmpty() }.distinct()
             }
         }
     }
@@ -89,18 +98,25 @@ fun RecipeEditScreen(
                 isError = titleError,
                 supportingText = if (titleError) stringResource(R.string.error_recipe_title_required) else null,
             )
-            FoodioTextField(
+            FoodioNumberField(
                 value = servings,
                 onValueChange = { servings = it },
                 label = stringResource(R.string.field_recipe_servings),
                 keyboardType = KeyboardType.Number,
+                minValue = 1.0,
             )
             Text(
                 text = stringResource(R.string.field_recipe_steps),
                 style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
                 color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            RichTextToolbar(stepsState)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RichTextToolbar(stepsState, modifier = Modifier.weight(1f))
+                InsertAmountButton(
+                    ingredientNames = ingredientNames,
+                    onInsert = { name -> stepsState.addTextAfterSelection(amountPlaceholder(name)) },
+                )
+            }
             RichTextEditor(
                 state = stepsState,
                 modifier = Modifier

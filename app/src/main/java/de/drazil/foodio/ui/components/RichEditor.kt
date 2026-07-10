@@ -1,11 +1,20 @@
 package de.drazil.foodio.ui.components
 
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
@@ -14,6 +23,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.dp
 import com.mohamedrejeb.richeditor.model.RichTextState
 import de.drazil.foodio.R
 import de.drazil.foodio.ui.theme.BrandBlue
@@ -65,6 +75,53 @@ fun RichTextToolbar(state: RichTextState, modifier: Modifier = Modifier) {
             active = state.isOrderedList,
             onClick = { state.toggleOrderedList() },
         )
+    }
+}
+
+/**
+ * Knopf mit Auswahlmenü, das einen Mengen-Platzhalter (`{{Zutat}}`) an der
+ * Cursor-Position in den Zubereitungstext einfügt: Der Nutzer wählt eine der
+ * [ingredientNames], deren skalierte Menge später im Anzeigetext erscheint.
+ * Ohne Zutaten ist der Knopf deaktiviert (z. B. bei noch nicht gespeicherten
+ * Rezepten ohne Zutaten).
+ */
+@Composable
+fun InsertAmountButton(
+    ingredientNames: List<String>,
+    onInsert: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(modifier) {
+        IconButton(
+            onClick = { expanded = true },
+            enabled = ingredientNames.isNotEmpty(),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_tag),
+                contentDescription = stringResource(R.string.action_insert_amount),
+                tint = if (ingredientNames.isEmpty()) {
+                    androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.38f)
+                } else {
+                    BrandBlue
+                },
+            )
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.heightIn(max = 320.dp),
+        ) {
+            ingredientNames.forEach { name ->
+                DropdownMenuItem(
+                    text = { Text(name) },
+                    onClick = {
+                        onInsert(name)
+                        expanded = false
+                    },
+                )
+            }
+        }
     }
 }
 

@@ -93,6 +93,13 @@ fun IngredientEditScreen(
                 label = stringResource(R.string.field_ingredient_name),
                 suggestions = suggestions,
             )
+            FoodioTextField(
+                value = alternatives,
+                onValueChange = { alternatives = it },
+                label = stringResource(R.string.field_alternatives),
+                singleLine = false,
+                supportingText = stringResource(R.string.field_alternatives_hint),
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(Dimens.FieldGap)) {
                 FoodioNumberField(
                     value = quantity,
@@ -101,7 +108,7 @@ fun IngredientEditScreen(
                         quantity = input.filter { it.isDigit() || it == '.' || it == ',' }.replace(',', '.')
                     },
                     label = stringResource(R.string.field_quantity),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(2f),
                 )
                 FoodioDropdownField(
                     label = stringResource(R.string.field_unit),
@@ -122,7 +129,7 @@ fun IngredientEditScreen(
                             contentQuantity = input.filter { it.isDigit() || it == '.' || it == ',' }.replace(',', '.')
                         },
                         label = stringResource(R.string.field_content_quantity, unit.label),
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(2f),
                     )
                     FoodioDropdownField(
                         label = stringResource(R.string.field_unit),
@@ -137,13 +144,6 @@ fun IngredientEditScreen(
             ConditionSelector(
                 selected = conditions,
                 onToggle = { c -> conditions = if (c in conditions) conditions - c else conditions + c },
-            )
-            FoodioTextField(
-                value = alternatives,
-                onValueChange = { alternatives = it },
-                label = stringResource(R.string.field_alternatives),
-                singleLine = false,
-                supportingText = stringResource(R.string.field_alternatives_hint),
             )
             // Etappen-Zuordnung nur anbieten, wenn das Rezept Etappen hat.
             if (stageOptions.isNotEmpty()) {

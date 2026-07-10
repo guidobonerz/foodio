@@ -42,12 +42,25 @@ class SearchQueryTest {
     }
 
     @Test
-    fun `keywords combine in order diet time difficulty`() {
+    fun `nutrition keyword is appended`() {
+        assertEquals("salat kalorienarm", SearchQuery.enrich("salat", RecipeFilters(nutrition = Nutrition.LOW_CALORIE)))
+        assertEquals("salat eiweißreich", SearchQuery.enrich("salat", RecipeFilters(nutrition = Nutrition.HIGH_PROTEIN)))
+        assertEquals("salat low carb", SearchQuery.enrich("salat", RecipeFilters(nutrition = Nutrition.LOW_CARB)))
+        assertEquals("salat", SearchQuery.enrich("salat", RecipeFilters(nutrition = Nutrition.ANY)))
+    }
+
+    @Test
+    fun `keywords combine in order diet time difficulty nutrition`() {
         val q = SearchQuery.enrich(
             "lasagne",
-            RecipeFilters(diet = Diet.VEGAN, maxTime = MaxTime.MIN_30, difficulty = Difficulty.EASY),
+            RecipeFilters(
+                diet = Diet.VEGAN,
+                maxTime = MaxTime.MIN_30,
+                difficulty = Difficulty.EASY,
+                nutrition = Nutrition.LOW_CALORIE,
+            ),
         )
-        assertEquals("lasagne vegan schnell einfach", q)
+        assertEquals("lasagne vegan schnell einfach kalorienarm", q)
     }
 
     @Test

@@ -146,6 +146,19 @@ class BellaCucinaParserTest {
     }
 
     @Test
+    fun `nutrition is read from Naehrwerte or Kalorien lines`() {
+        // Seite ohne Nährwert-Zeile (wie das Standard-Beispiel) -> null.
+        assertNull(BellaCucinaParser.parseNutrition(detailText))
+
+        val withNutrition = "Rezept\nNährwerte pro Portion: 650 kcal, 22 g Fett\nZubereitung"
+        assertEquals("650 kcal, 22 g Fett", BellaCucinaParser.parseNutrition(withNutrition))
+
+        // Reine Kalorienzeile bekommt ihr Label vorangestellt.
+        val caloriesOnly = "Rezept\nKalorien: 480 kcal\nZubereitung"
+        assertEquals("Kalorien: 480 kcal", BellaCucinaParser.parseNutrition(caloriesOnly))
+    }
+
+    @Test
     fun `search results filter to recipes and capture thumbnail`() {
         val html = """
             <div>

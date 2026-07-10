@@ -24,6 +24,7 @@ class ChefkochMapperTest {
           "servings": 0,
           "unexpectedField": "wird ignoriert",
           "previewImageUrlTemplate": "https://img.chefkoch.de/rezepte/12345/bilder/<format>/lasagne.jpg",
+          "nutrition": { "kCalories": 480, "fat": "22 g", "protein": 25 },
           "ingredientGroups": [
             {
               "header": null,
@@ -46,6 +47,16 @@ class ChefkochMapperTest {
         assertEquals("Lasagne", recipe.title)
         assertEquals("Schichten und backen.", recipe.steps)
         assertEquals(4, recipe.servings) // servings == 0 -> Default 4
+    }
+
+    @Test
+    fun `maps nutrition object defensively and yields null without one`() {
+        val dto = json.decodeFromString(ChefkochRecipeDto.serializer(), sampleDetail)
+        assertEquals("Kalorien: 480 kcal · Fett: 22 g · Eiweiß: 25 g", ChefkochMapper.toNutrition(dto))
+
+        // Fehlendes oder null-Feld (der Normalfall der API) -> keine Nährwerte.
+        val bare = json.decodeFromString(ChefkochRecipeDto.serializer(), """{"id":"1","nutrition":null}""")
+        assertNull(ChefkochMapper.toNutrition(bare))
     }
 
     @Test

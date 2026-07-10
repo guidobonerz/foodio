@@ -39,12 +39,47 @@
     <string name="field_shop">Shop</string>
     <string name="field_new_shop">Neuer Shop</string>
     <string name="shop_none">Kein Shop</string>
+    <string name="action_delete_shop">Shop löschen</string>
 
-    <!-- Navigation -->
+    <!-- Barcode-Scan (Artikel per Strichcode nachschlagen, Button in der Bottom-Bar) -->
+    <string name="action_scan_barcode">Barcode scannen</string>
+    <string name="scan_barcode_prompt">Strichcode auf der Verpackung scannen</string>
+    <string name="scan_camera_permission">Kamerazugriff wird zum Scannen benötigt. Bitte in den Einstellungen erlauben.</string>
+    <string name="barcode_looking_up">Produkt wird gesucht …</string>
+    <string name="barcode_not_found">Kein Produkt zu diesem Barcode gefunden</string>
+    <string name="barcode_lookup_error">Produktsuche fehlgeschlagen – bitte Internetverbindung prüfen</string>
+    <string name="scan_add_to_shopping">In den Einkaufswagen</string>
+    <string name="scan_add_to_pantry">In den Vorrat</string>
+    <string name="scan_added_to_shopping">%1$s auf die Einkaufsliste gesetzt</string>
+    <string name="scan_added_to_pantry">%1$s in den Vorrat übernommen</string>
+    <string name="scan_field_parsed">Erkannte Menge</string>
+    <string name="scan_field_package">Gebinde laut Datenbank</string>
+    <string name="scan_field_nutriscore">Nutri-Score</string>
+    <string name="scan_field_categories">Kategorien</string>
+    <string name="scan_field_labels">Siegel</string>
+    <string name="scan_field_stores">Erhältlich bei</string>
+    <string name="scan_field_ingredients">Zutaten</string>
+    <string name="scan_field_barcode">Barcode</string>
+
+    <!-- Navigation. nav_shopping/nav_pantry sind die Tab-Titel im Waren-Modul. -->
+    <string name="nav_goods">Waren</string>
+    <string name="goods_title">Waren</string>
     <string name="nav_shopping">Einkauf</string>
     <string name="nav_recipes">Rezepte</string>
     <string name="nav_pantry">Vorrat</string>
     <string name="nav_portal">Kochportal</string>
+    <string name="nav_scan">Scannen</string>
+    <string name="nav_settings">Einstellungen</string>
+
+    <!-- Einstellungen -->
+    <string name="settings_keep_awake_title">Display anlassen</string>
+    <string name="settings_keep_awake_hint">Wie lange das Display ohne Eingabe anbleibt, während Foodio geöffnet ist. Danach gilt wieder die Abschaltzeit des Systems.</string>
+    <string name="keep_awake_system">Systemstandard</string>
+    <string name="keep_awake_min_1">1 Minute</string>
+    <string name="keep_awake_min_2">2 Minuten</string>
+    <string name="keep_awake_min_5">5 Minuten</string>
+    <string name="keep_awake_min_10">10 Minuten</string>
+    <string name="keep_awake_always">Immer an</string>
 
     <!-- Rezepte -->
     <string name="recipes_title">Rezepte</string>
@@ -72,6 +107,7 @@
     <string name="action_underline">Unterstrichen</string>
     <string name="action_list_bulleted">Aufzählung</string>
     <string name="action_list_numbered">Nummerierte Liste</string>
+    <string name="action_insert_amount">Menge einer Zutat einfügen</string>
     <string name="field_recipe_servings">Portionen</string>
     <string name="recipe_portions_label">Portionen</string>
     <string name="recipe_base_servings">Originalrezept: %1$d Portionen</string>
@@ -130,10 +166,18 @@
     <string name="pantry_empty_title">Vorrat ist leer</string>
     <string name="pantry_empty_subtitle">Füge Dinge hinzu, die du zu Hause hast (z. B. Salz, Öl, Mehl). Sie kommen beim Übernehmen aus Rezepten nicht auf die Einkaufsliste.</string>
 
+    <!-- Inventur (Bestand im Vorrat zählen) -->
+    <string name="pantry_inventory_title">Inventur</string>
+    <string name="action_inventory">Inventur starten</string>
+    <string name="inventory_progress">%1$d von %2$d gezählt</string>
+    <string name="inventory_hint">Gehe deinen Vorrat durch, passe die Mengen an und hake Gezähltes ab.</string>
+    <string name="inventory_counted">Gezählt</string>
+
     <!-- Kochportal (chefkoch.de) -->
     <string name="portal_title">Kochportal</string>
     <string name="portal_search_hint">Rezept suchen</string>
     <string name="portal_action_search">Suchen</string>
+    <string name="portal_action_clear_query">Suchfeld leeren</string>
     <string name="portal_action_import">Rezept übernehmen</string>
     <string name="portal_start_title">Rezepte aus Kochportalen</string>
     <string name="portal_start_subtitle">Gib oben einen Suchbegriff ein, um Rezepte zu finden und in deine Sammlung zu übernehmen.</string>
@@ -160,7 +204,7 @@
     <string name="filter_sheet_title">Filter</string>
     <string name="filter_reset">Zurücksetzen</string>
     <string name="filter_apply">Anwenden</string>
-    <string name="filter_besteffort_hint">Zeit und Schwierigkeit fließen nur als Suchbegriff ein – die Portale liefern dazu keine festen Angaben.</string>
+    <string name="filter_besteffort_hint">Zeit, Schwierigkeit und Nährwerte fließen nur als Suchbegriff ein – die Portale liefern dazu keine festen Angaben.</string>
     <string name="filter_sources">Portale</string>
     <string name="filter_diet">Ernährung</string>
     <string name="diet_any">Egal</string>
@@ -176,6 +220,11 @@
     <string name="difficulty_easy">Einfach</string>
     <string name="difficulty_medium">Mittel</string>
     <string name="difficulty_hard">Schwer</string>
+    <string name="filter_nutrition">Nährwerte</string>
+    <string name="nutrition_any">Egal</string>
+    <string name="nutrition_low_calorie">Kalorienarm</string>
+    <string name="nutrition_high_protein">Eiweißreich</string>
+    <string name="nutrition_low_carb">Low Carb</string>
     <string name="filter_rating">Bewertung</string>
     <string name="rating_any">Egal</string>
     <string name="rating_min3">≥ 3★</string>

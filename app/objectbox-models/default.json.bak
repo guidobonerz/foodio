@@ -86,7 +86,7 @@
     },
     {
       "id": "3:11504149331748521",
-      "lastPropertyId": "7:1525557295561645009",
+      "lastPropertyId": "10:2629666857437926280",
       "name": "PantryItem",
       "properties": [
         {
@@ -119,13 +119,31 @@
           "id": "7:1525557295561645009",
           "name": "conditions",
           "type": 9
+        },
+        {
+          "id": "8:7425227078494851613",
+          "name": "contentQuantity",
+          "type": 8
+        },
+        {
+          "id": "9:3287482698592867867",
+          "name": "contentUnit",
+          "type": 9
+        },
+        {
+          "id": "10:2629666857437926280",
+          "name": "shopId",
+          "indexId": "5:3377367445871179211",
+          "type": 11,
+          "flags": 520,
+          "relationTarget": "Shop"
         }
       ],
       "relations": []
     },
     {
       "id": "4:8520246318744632493",
-      "lastPropertyId": "10:4965625133326227271",
+      "lastPropertyId": "11:5943300779948337333",
       "name": "Recipe",
       "properties": [
         {
@@ -178,13 +196,18 @@
           "id": "10:4965625133326227271",
           "name": "rating",
           "type": 5
+        },
+        {
+          "id": "11:5943300779948337333",
+          "name": "nutrition",
+          "type": 9
         }
       ],
       "relations": []
     },
     {
       "id": "5:8928433319165468780",
-      "lastPropertyId": "9:6464425445134302628",
+      "lastPropertyId": "11:8873326758716179017",
       "name": "RecipeIngredient",
       "properties": [
         {
@@ -232,6 +255,16 @@
         {
           "id": "9:6464425445134302628",
           "name": "conditions",
+          "type": 9
+        },
+        {
+          "id": "10:3747710722193088997",
+          "name": "contentQuantity",
+          "type": 8
+        },
+        {
+          "id": "11:8873326758716179017",
+          "name": "contentUnit",
           "type": 9
         }
       ],
@@ -281,7 +314,7 @@
     }
   ],
   "lastEntityId": "6:1133352154137789676",
-  "lastIndexId": "4:6441082220672406333",
+  "lastIndexId": "5:3377367445871179211",
   "lastRelationId": "0:0",
   "lastSequenceId": "0:0",
   "modelVersion": 5,

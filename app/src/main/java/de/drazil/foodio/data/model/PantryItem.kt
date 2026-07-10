@@ -2,6 +2,7 @@ package de.drazil.foodio.data.model
 
 import io.objectbox.annotation.Entity
 import io.objectbox.annotation.Id
+import io.objectbox.relation.ToOne
 
 /**
  * Ein Ding, das der Nutzer „zu Hause" hat (Vorrat) – mit Menge und Einheit,
@@ -27,9 +28,19 @@ data class PantryItem(
     var contentUnit: String? = null,
     var createdAt: Long = System.currentTimeMillis()
 ) {
+    /** Optionale Shop-Zuordnung (wo man den Artikel nachkauft). */
+    lateinit var shop: ToOne<Shop>
+
     /** Komfort-Einheit als Enum. */
     val measurementUnit: MeasurementUnit
         get() = MeasurementUnit.fromName(unit)
+
+    /** Null-sicherer Zugriff auf den zugeordneten Shop (analog [ShoppingItem]). */
+    var shopTarget: Shop?
+        get() = if (::shop.isInitialized) shop.target else null
+        set(value) {
+            if (::shop.isInitialized) shop.target = value
+        }
 
     /** Inhalts-Einheit als Enum, oder null wenn kein Inhalt hinterlegt ist. */
     val contentMeasurementUnit: MeasurementUnit?

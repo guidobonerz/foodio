@@ -4,7 +4,8 @@
     <!-- Für das Kochportal-Modul: Rezepte von chefkoch.de suchen/importieren. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Für den QR-Import von Rezepten (Kamera). Kamera ist optional. -->
+    <!-- Für den Kamera-Scanner (Produkt-Barcode und Rezept-QR-Code).
+         Kamera ist optional. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
@@ -29,16 +30,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <!-- QR-Scanner im Hochformat (die Standard-CaptureActivity der
-             zxing-Bibliothek ist auf Querformat festgelegt). -->
-        <activity
-            android:name=".PortraitCaptureActivity"
-            android:exported="false"
-            android:screenOrientation="portrait"
-            android:stateNotNeeded="true"
-            android:theme="@style/zxing_CaptureTheme"
-            android:windowSoftInputMode="stateAlwaysHidden" />
     </application>
 
 </manifest>

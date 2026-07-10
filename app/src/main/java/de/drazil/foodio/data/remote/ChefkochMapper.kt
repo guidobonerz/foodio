@@ -44,6 +44,9 @@ object ChefkochMapper {
     fun toPrepTime(dto: ChefkochRecipeDto): String? =
         listOf(dto.preparationTime, dto.totalTime).firstOrNull { it > 0 }?.let { "$it Min." }
 
+    /** Nährwerte als lesbare Zeile, oder null (fehlend bzw. unbekanntes Format). */
+    fun toNutrition(dto: ChefkochRecipeDto): String? = NutritionFormat.fromJson(dto.nutrition)
+
     /** Flacht alle Zutatengruppen zu einer Zutatenliste der App-Domain ab. */
     fun toIngredients(dto: ChefkochRecipeDto): List<RecipeIngredient> =
         dto.ingredientGroups.flatMap { it.ingredients }

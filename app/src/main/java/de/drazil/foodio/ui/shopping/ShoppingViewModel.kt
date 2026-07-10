@@ -8,6 +8,7 @@ import de.drazil.foodio.data.model.IngredientCondition
 import de.drazil.foodio.data.model.Shop
 import de.drazil.foodio.data.model.ShoppingItem
 import de.drazil.foodio.data.repository.ItemCatalogRepository
+import de.drazil.foodio.data.repository.PantryRepository
 import de.drazil.foodio.data.repository.ShoppingRepository
 import de.drazil.foodio.di.ServiceLocator
 import kotlinx.coroutines.Dispatchers
@@ -25,7 +26,8 @@ import kotlinx.coroutines.withContext
  */
 class ShoppingViewModel(
     private val repo: ShoppingRepository,
-    catalog: ItemCatalogRepository
+    private val pantryRepo: PantryRepository,
+    catalog: ItemCatalogRepository,
 ) : ViewModel() {
 
     val uiState: StateFlow<ShoppingUiState> =
@@ -33,8 +35,10 @@ class ShoppingViewModel(
             // Dank flowOn(Default) läuft das Mapping (inkl. der DB-Auflösung
             // der Shop-Relation in toRowUi) nicht auf dem Main-Thread.
             val rows = items.map { it.toRowUi() }
+            val open = rows.filterNot { it.isDone }
             ShoppingUiState(
-                openItems = rows.filterNot { it.isDone },
+                openItems = open,
+                openGroups = open.toShopGroups(),
                 doneItems = rows.filter { it.isDone },
                 shops = shops,
                 loading = false,
@@ -56,7 +60,25 @@ class ShoppingViewModel(
     // --- Aktionen ------------------------------------------------------------
 
     fun toggleDone(row: ShoppingRowUi) = viewModelScope.launch(Dispatchers.IO) {
-        repo.setDone(row.id, !row.isDone)
+        val nowDone = !row.isDone
+        repo.setDone(row.id, nowDone)
+        // Abhaken = gekauft: Die Menge wandert in passende Vorrat-Einträge;
+        // fehlt der Artikel dort noch, wird er neu in den Vorrat übernommen.
+        // Beim Zurücknehmen wird die Menge wieder abgezogen (Umschalten bleibt
+        // dadurch verlustfrei).
+        val item = repo.getItem(row.id) ?: return@launch
+        pantryRepo.adjustQuantity(
+            name = item.name,
+            quantity = item.quantity,
+            unit = item.measurementUnit,
+            add = nowDone,
+            conditions = item.conditions,
+            // Shop des Artikels wandert mit in den Vorrat (Nachkauf-Hinweis).
+            shopId = item.shopTarget?.id,
+            // Ebenso der Gebinde-Inhalt (z. B. 0,75 Liter je Flasche).
+            contentQuantity = item.contentQuantity,
+            contentUnit = item.contentUnit,
+        )
     }
 
     fun deleteItem(itemId: Long) = viewModelScope.launch(Dispatchers.IO) {
@@ -68,8 +90,10 @@ class ShoppingViewModel(
     }
 
     /**
-     * Legt einen Artikel an (id == 0) oder aktualisiert ihn. Die eigentliche
-     * Persistenz läuft im IO-Dispatcher.
+     * Legt einen Artikel an (id == 0) oder aktualisiert ihn. [contentQuantity]/
+     * [contentUnitName] beschreiben den Inhalt eines Gebindes (z. B. 0,75 Liter
+     * je Flasche) und sind null, wenn die Einheit selbst eine Maßeinheit ist.
+     * Die eigentliche Persistenz läuft im IO-Dispatcher.
      */
     fun saveItem(
         id: Long,
@@ -77,7 +101,9 @@ class ShoppingViewModel(
         quantity: Double,
         unitName: String,
         shopId: Long?,
-        conditions: Set<IngredientCondition>
+        conditions: Set<IngredientCondition>,
+        contentQuantity: Double? = null,
+        contentUnitName: String? = null,
     ) = viewModelScope.launch(Dispatchers.IO) {
         val existing = if (id != 0L) repo.getItem(id) else null
         val item = (existing ?: ShoppingItem()).apply {
@@ -86,6 +112,8 @@ class ShoppingViewModel(
             this.quantity = quantity
             this.unit = unitName
             this.conditions = IngredientCondition.serialize(conditions)
+            this.contentQuantity = contentQuantity
+            this.contentUnit = contentUnitName
         }
         repo.upsertItem(item, shopId)
     }
@@ -103,6 +131,7 @@ class ShoppingViewModel(
             initializer {
                 ShoppingViewModel(
                     ServiceLocator.shoppingRepository,
+                    ServiceLocator.pantryRepository,
                     ServiceLocator.itemCatalogRepository
                 )
             }

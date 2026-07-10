@@ -6,8 +6,11 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import de.drazil.foodio.data.model.IngredientCondition
 import de.drazil.foodio.data.model.PantryItem
+import de.drazil.foodio.data.model.Shop
+import de.drazil.foodio.data.model.ShoppingItem
 import de.drazil.foodio.data.repository.ItemCatalogRepository
 import de.drazil.foodio.data.repository.PantryRepository
+import de.drazil.foodio.data.repository.ShoppingRepository
 import de.drazil.foodio.di.ServiceLocator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,11 +22,20 @@ import kotlinx.coroutines.withContext
 /** Hält den Zustand des Vorrat-Moduls und delegiert an das [PantryRepository]. */
 class PantryViewModel(
     private val repo: PantryRepository,
-    catalog: ItemCatalogRepository
+    private val shoppingRepo: ShoppingRepository,
+    catalog: ItemCatalogRepository,
 ) : ViewModel() {
 
     val items: StateFlow<List<PantryItem>> =
         repo.observePantry().stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptyList()
+        )
+
+    /** Alle Shops (gemeinsamer Stamm mit der Einkaufsliste) für das Shop-Feld. */
+    val shops: StateFlow<List<Shop>> =
+        shoppingRepo.observeShops().stateIn(
             scope = viewModelScope,
             started = SharingStarted.WhileSubscribed(5_000),
             initialValue = emptyList()
@@ -48,6 +60,7 @@ class PantryViewModel(
         quantity: Double,
         unitName: String,
         conditions: Set<IngredientCondition>,
+        shopId: Long? = null,
         contentQuantity: Double? = null,
         contentUnitName: String? = null
     ) = viewModelScope.launch(Dispatchers.IO) {
@@ -61,14 +74,54 @@ class PantryViewModel(
             this.contentQuantity = contentQuantity
             this.contentUnit = contentUnitName
         }
-        repo.upsertItem(item)
+        repo.upsertItem(item, shopId)
     }
 
     suspend fun loadItem(id: Long): PantryItem? =
         withContext(Dispatchers.IO) { repo.getItem(id) }
 
+    /** Setzt die Menge eines Eintrags direkt (Inventur); nie unter 0. */
+    fun setQuantity(id: Long, quantity: Double) = viewModelScope.launch(Dispatchers.IO) {
+        val item = repo.getItem(id) ?: return@launch
+        item.quantity = quantity.coerceAtLeast(0.0)
+        repo.upsertItem(item)
+    }
+
     fun delete(id: Long) = viewModelScope.launch(Dispatchers.IO) {
         repo.deleteItem(id)
+    }
+
+    fun addShop(name: String) = viewModelScope.launch(Dispatchers.IO) {
+        val trimmed = name.trim()
+        if (trimmed.isNotEmpty()) shoppingRepo.upsertShop(Shop(name = trimmed))
+    }
+
+    /**
+     * Entfernt einen Shop aus dem gemeinsamen Stamm. Zuordnungen auf Vorrat-
+     * Einträgen und Einkaufs-Artikeln werden vorher gelöst; die Einträge
+     * selbst bleiben erhalten.
+     */
+    fun deleteShop(shopId: Long) = viewModelScope.launch(Dispatchers.IO) {
+        repo.clearShopReferences(shopId)
+        shoppingRepo.deleteShop(shopId)
+    }
+
+    /**
+     * Setzt den Vorrat-Eintrag mit Menge 1 (in seiner Einheit) auf die
+     * Einkaufsliste; ein hinterlegter Shop und der Gebinde-Inhalt wandern mit.
+     */
+    fun addToShoppingList(item: PantryItem) = viewModelScope.launch(Dispatchers.IO) {
+        shoppingRepo.upsertItem(
+            ShoppingItem(
+                name = item.name,
+                quantity = 1.0,
+                unit = item.unit,
+                conditions = item.conditions,
+                contentQuantity = item.contentQuantity,
+                contentUnit = item.contentUnit,
+            ),
+            shopId = item.shopTarget?.id,
+        )
     }
 
     companion object {
@@ -76,6 +129,7 @@ class PantryViewModel(
             initializer {
                 PantryViewModel(
                     ServiceLocator.pantryRepository,
+                    ServiceLocator.shoppingRepository,
                     ServiceLocator.itemCatalogRepository
                 )
             }
