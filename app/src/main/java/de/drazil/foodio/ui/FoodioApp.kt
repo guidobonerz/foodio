@@ -341,7 +341,7 @@ fun FoodioApp() {
             )
         }
 
-        // Kamera-Scanner als Panel (Top-Bar + Zurück) statt Vollbild-Activity.
+        // Kamera-Scanner als Panel (verlassen per System-Zurück-Geste).
         composable(Dest.SCAN_PRODUCT) {
             ScannerScreen(
                 title = stringResource(R.string.nav_scan),
@@ -351,7 +351,6 @@ fun FoodioApp() {
                     navController.popBackStack()
                     lookupBarcode(code)
                 },
-                onBack = { navController.popBackStack() },
             )
         }
         composable(Dest.SCAN_QR) {
@@ -364,7 +363,6 @@ fun FoodioApp() {
                     navController.previousBackStackEntry?.savedStateHandle?.set("scanned_qr", content)
                     navController.popBackStack()
                 },
-                onBack = { navController.popBackStack() },
             )
         }
 

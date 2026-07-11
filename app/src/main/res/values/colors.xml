@@ -15,4 +15,7 @@
     <!-- Cremeton des äußeren Logo-Rings, damit das runde Logo nahtlos in den
          Splash-Hintergrund übergeht. -->
     <color name="splash_background">#FDF5E5</color>
+    <!-- Überschreibt die halbtransparente Maske der zxing-ViewfinderView:
+         der Rahmen um das Scan-Fenster ist damit deckend schwarz. -->
+    <color name="zxing_viewfinder_mask">#FF000000</color>
 </resources>

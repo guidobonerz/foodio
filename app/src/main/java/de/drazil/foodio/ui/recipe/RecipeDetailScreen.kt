@@ -46,6 +46,8 @@ import de.drazil.foodio.R
 import de.drazil.foodio.data.model.RecipeIngredient
 import de.drazil.foodio.ui.common.formatQuantity
 import de.drazil.foodio.ui.components.loadSteps
+import de.drazil.foodio.ui.components.ActionsSheet
+import de.drazil.foodio.ui.components.SheetAction
 import de.drazil.foodio.ui.components.DeleteConfirmDialog
 import de.drazil.foodio.ui.components.deleteConfirmMessage
 import de.drazil.foodio.ui.components.FoodioFab
@@ -230,6 +232,8 @@ private fun RecipeTab(
     onMoveStage: (stageId: Long, up: Boolean) -> Unit,
 ) {
     val base = detail.recipe.servings.coerceAtLeast(1)
+    // Zutat (stageId zu index), deren Aktions-Sheet (Drei-Punkte-Menü) offen ist.
+    var actionsIngredient by remember { mutableStateOf<Pair<Long, Int>?>(null) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -282,8 +286,8 @@ private fun RecipeTab(
                 IngredientRow(
                     scaled = ing.scaledTo(base, portions),
                     original = ing,
-                    onEdit = { onEditIngredient(0L, index) },
-                    onDelete = { onDeleteIngredient(0L, index) },
+                    onClick = { onEditIngredient(0L, index) },
+                    onShowActions = { actionsIngredient = 0L to index },
                 )
             }
         }
@@ -299,8 +303,8 @@ private fun RecipeTab(
                 canMoveDown = i < detail.stages.size - 1,
                 onMoveUp = { onMoveStage(sw.stage.id, true) },
                 onMoveDown = { onMoveStage(sw.stage.id, false) },
-                onEditIngredient = { index -> onEditIngredient(sw.stage.id, index) },
-                onDeleteIngredient = { index -> onDeleteIngredient(sw.stage.id, index) },
+                onIngredientClick = { index -> onEditIngredient(sw.stage.id, index) },
+                onShowIngredientActions = { index -> actionsIngredient = sw.stage.id to index },
                 onAddIngredient = { onAddIngredientToStage(sw.stage.id) },
                 onEdit = { onEditStage(sw.stage.id) },
                 onDelete = { onDeleteStage(sw.stage.id) },
@@ -316,18 +320,50 @@ private fun RecipeTab(
             Text(stringResource(R.string.action_add_stage))
         }
     }
+
+    actionsIngredient?.let { (stageId, index) ->
+        val name = ingredientNameAt(detail, stageId, index)
+            .ifBlank { stringResource(R.string.field_ingredient_name) }
+        ActionsSheet(title = name, onDismiss = { actionsIngredient = null }) {
+            SheetAction(
+                icon = painterResource(R.drawable.ic_edit),
+                label = stringResource(R.string.action_edit),
+                tint = BrandBlue,
+                onClick = {
+                    actionsIngredient = null
+                    onEditIngredient(stageId, index)
+                },
+            )
+            SheetAction(
+                icon = painterResource(R.drawable.ic_delete),
+                label = stringResource(R.string.action_delete),
+                tint = BrandRed,
+                onClick = {
+                    actionsIngredient = null
+                    onDeleteIngredient(stageId, index)
+                },
+            )
+        }
+    }
 }
 
-/** Eine Zutatenzeile (skalierte Menge + optionaler Zustand/Alternativen) mit Bearbeiten/Löschen. */
+/**
+ * Eine Zutatenzeile (skalierte Menge + optionaler Zustand/Alternativen).
+ * Antippen öffnet das Bearbeiten; alle weiteren Aktionen stecken hinter dem
+ * Drei-Punkte-Menü (Aktions-Sheet) – wie in Einkaufs- und Vorratsliste.
+ */
 @Composable
 private fun IngredientRow(
     scaled: RecipeIngredient,
     original: RecipeIngredient,
-    onEdit: () -> Unit,
-    onDelete: () -> Unit,
+    onClick: () -> Unit,
+    onShowActions: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(top = Dimens.SmallGap),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(top = Dimens.SmallGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -363,16 +399,10 @@ private fun IngredientRow(
             }
         }
         RowIconButton(
-            icon = painterResource(R.drawable.ic_edit),
-            contentDescription = stringResource(R.string.action_edit),
+            icon = painterResource(R.drawable.ic_more_vert),
+            contentDescription = stringResource(R.string.action_more),
             tint = BrandBlue,
-            onClick = onEdit,
-        )
-        RowIconButton(
-            icon = painterResource(R.drawable.ic_delete),
-            contentDescription = stringResource(R.string.action_delete),
-            tint = BrandRed,
-            onClick = onDelete,
+            onClick = onShowActions,
         )
     }
 }
@@ -388,8 +418,8 @@ private fun StageSection(
     canMoveDown: Boolean,
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
-    onEditIngredient: (index: Int) -> Unit,
-    onDeleteIngredient: (index: Int) -> Unit,
+    onIngredientClick: (index: Int) -> Unit,
+    onShowIngredientActions: (index: Int) -> Unit,
     onAddIngredient: () -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
@@ -446,8 +476,8 @@ private fun StageSection(
         IngredientRow(
             scaled = ing.scaledTo(base, portions),
             original = ing,
-            onEdit = { onEditIngredient(index) },
-            onDelete = { onDeleteIngredient(index) },
+            onClick = { onIngredientClick(index) },
+            onShowActions = { onShowIngredientActions(index) },
         )
     }
     TextButton(onClick = onAddIngredient, modifier = Modifier.padding(top = Dimens.TinyGap)) {

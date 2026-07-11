@@ -46,10 +46,10 @@ val ProductBarcodeFormats = listOf(
 val QrCodeFormats = listOf(BarcodeFormat.QR_CODE)
 
 /**
- * Kamera-Scanner als reguläres App-Panel (Top-Bar mit Titel und Zurück-Pfeil)
- * statt der Vollbild-Activity der zxing-Bibliothek. Bettet deren
- * [DecoratedBarcodeView] per [AndroidView] ein, holt bei Bedarf die
- * Kamera-Berechtigung und meldet den ersten Treffer über [onResult].
+ * Kamera-Scanner als reguläres App-Panel (Top-Bar mit Titel, verlassen per
+ * System-Zurück-Geste) statt der Vollbild-Activity der zxing-Bibliothek.
+ * Bettet deren [DecoratedBarcodeView] per [AndroidView] ein, holt bei Bedarf
+ * die Kamera-Berechtigung und meldet den ersten Treffer über [onResult].
  *
  * Die Kamera folgt dem Lebenszyklus (resume/pause), damit sie beim Verlassen
  * des Panels wieder freigegeben wird. [formats] grenzt die erkannten Code-Arten
@@ -61,7 +61,6 @@ fun ScannerScreen(
     prompt: String,
     formats: List<BarcodeFormat>,
     onResult: (String) -> Unit,
-    onBack: () -> Unit,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -80,7 +79,7 @@ fun ScannerScreen(
         if (!hasPermission) permissionLauncher.launch(Manifest.permission.CAMERA)
     }
 
-    FoodioScaffold(title = title, onBack = onBack) { padding ->
+    FoodioScaffold(title = title) { padding ->
         Box(
             modifier = Modifier
                 .padding(padding)
