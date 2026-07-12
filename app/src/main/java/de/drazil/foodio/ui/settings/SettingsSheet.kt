@@ -23,6 +23,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import de.drazil.foodio.R
 import de.drazil.foodio.data.prefs.DisplayKeepAwake
 import de.drazil.foodio.data.prefs.PantryZeroAction
+import de.drazil.foodio.ui.theme.BrandBlue
 import de.drazil.foodio.ui.theme.Dimens
 
 /**
@@ -114,14 +115,15 @@ private fun pantryZeroOptions(): List<Pair<PantryZeroAction, String>> = listOf(
 )
 
 // Bewusst dieselben kleinen Bausteine wie im Filter-Panel des Kochportals
-// (dort private) – so bleiben beide Popups optisch identisch.
+// (dort private) – nur die Abschnitts-Überschriften sind hier in Markenblau
+// statt onSurfaceVariant gehalten.
 
 @Composable
 private fun SectionTitle(title: String) {
     Text(
         text = title,
         style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = BrandBlue,
     )
 }
 

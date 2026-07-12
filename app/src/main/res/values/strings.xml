@@ -89,6 +89,15 @@
     <string name="pantry_zero_dialog_title">Auf die Einkaufsliste setzen?</string>
     <string name="pantry_zero_dialog_message">%1$s ist aufgebraucht. Mit der letzten Menge (%2$s %3$s) auf die Einkaufsliste setzen?</string>
     <string name="pantry_zero_added">%1$s auf die Einkaufsliste gesetzt</string>
+    <string name="settings_about">Über Foodio</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_update_checking">Suche nach Updates …</string>
+    <string name="about_up_to_date">Foodio ist aktuell.</string>
+    <string name="about_update_available">Version %1$s ist verfügbar.</string>
+    <string name="about_update_error">Update-Prüfung fehlgeschlagen – bitte Internetverbindung prüfen.</string>
+    <string name="about_update_download">Update herunterladen</string>
+    <string name="update_dialog_title">Update verfügbar</string>
+    <string name="update_later">Später</string>
 
     <!-- Rezepte -->
     <string name="recipes_title">Rezepte</string>

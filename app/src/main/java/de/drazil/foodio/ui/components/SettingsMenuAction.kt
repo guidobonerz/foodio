@@ -14,19 +14,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import de.drazil.foodio.R
+import de.drazil.foodio.ui.settings.AboutDialog
 import de.drazil.foodio.ui.settings.SettingsSheet
 
 /**
  * Drei-Punkte-Überlaufmenü oben rechts in der Top-Bar der Hauptscreens –
  * der einzige Weg in das Einstellungs-Modul. Der Eintrag „Einstellungen"
  * öffnet das [SettingsSheet] als Popup über dem aktuellen Screen (kein
- * Navigationsziel). Als **letzte** Aktion in `FoodioScaffold(actions = …)`
- * einhängen, damit es ganz rechts sitzt.
+ * Navigationsziel); darunter öffnet „Über Foodio" den [AboutDialog] (Logo,
+ * Version, Update-Prüfung). Als **letzte** Aktion in
+ * `FoodioScaffold(actions = …)` einhängen, damit es ganz rechts sitzt.
  */
 @Composable
 fun SettingsMenuAction() {
     var expanded by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
+    var showAbout by remember { mutableStateOf(false) }
 
     // Box als Anker: das Menü klappt direkt unter dem Icon auf.
     Box {
@@ -47,10 +50,24 @@ fun SettingsMenuAction() {
                     showSettings = true
                 },
             )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.settings_about)) },
+                leadingIcon = {
+                    Icon(painterResource(R.drawable.ic_info), contentDescription = null)
+                },
+                onClick = {
+                    expanded = false
+                    showAbout = true
+                },
+            )
         }
     }
 
     if (showSettings) {
         SettingsSheet(onDismiss = { showSettings = false })
+    }
+
+    if (showAbout) {
+        AboutDialog(onDismiss = { showAbout = false })
     }
 }

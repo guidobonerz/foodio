@@ -1,5 +1,6 @@
 package de.drazil.foodio.ui
 
+import android.content.Intent
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.EnterTransition
@@ -55,6 +56,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -67,6 +69,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import de.drazil.foodio.R
 import de.drazil.foodio.data.remote.ScannedProduct
+import de.drazil.foodio.data.remote.UpdateCheckState
 import de.drazil.foodio.ui.common.formatQuantity
 import de.drazil.foodio.ui.components.ScannedProductSheet
 import de.drazil.foodio.ui.components.rememberSnackbarHostState
@@ -86,6 +89,7 @@ import de.drazil.foodio.ui.scan.ProductBarcodeFormats
 import de.drazil.foodio.ui.scan.QrCodeFormats
 import de.drazil.foodio.ui.scan.ScanViewModel
 import de.drazil.foodio.ui.scan.ScannerScreen
+import de.drazil.foodio.ui.settings.AppUpdateViewModel
 import kotlinx.coroutines.launch
 
 /** Zentrale Navigationsziele (ersetzt die frühere nav_graph.xml). */
@@ -177,6 +181,37 @@ fun FoodioApp() {
                     onFailure = { snackbar.showSnackbar(context.getString(R.string.barcode_lookup_error)) },
                 )
         }
+    }
+
+    // Update-Prüfung beim App-Start: Gibt es ein neueres GitHub-Release, wird
+    // einmalig pro Sitzung ein Hinweis-Dialog gezeigt. Der AppUpdateChecker ist
+    // ein Singleton – der „Über Foodio"-Dialog teilt sich denselben Zustand.
+    val updateViewModel: AppUpdateViewModel = viewModel(factory = AppUpdateViewModel.Factory)
+    val updateState by updateViewModel.state.collectAsStateWithLifecycle()
+    var updatePromptDismissed by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) { updateViewModel.check() }
+
+    val availableUpdate = updateState as? UpdateCheckState.UpdateAvailable
+    if (availableUpdate != null && !updatePromptDismissed) {
+        AlertDialog(
+            onDismissRequest = { updatePromptDismissed = true },
+            title = { Text(stringResource(R.string.update_dialog_title)) },
+            text = { Text(stringResource(R.string.about_update_available, availableUpdate.version)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    updatePromptDismissed = true
+                    context.startActivity(Intent(Intent.ACTION_VIEW, availableUpdate.url.toUri()))
+                }) {
+                    Text(stringResource(R.string.about_update_download))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { updatePromptDismissed = true }) {
+                    Text(stringResource(R.string.update_later))
+                }
+            },
+        )
     }
 
     // App-weite Reaktion auf leer gewordene Vorrat-Einträge (siehe

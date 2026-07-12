@@ -4,6 +4,7 @@ import android.content.Context
 import de.drazil.foodio.data.ObjectBox
 import de.drazil.foodio.data.backup.RecipeBackupManager
 import de.drazil.foodio.data.prefs.SettingsStore
+import de.drazil.foodio.data.remote.AppUpdateChecker
 import de.drazil.foodio.data.remote.BellaCucinaSource
 import de.drazil.foodio.data.remote.ChefkochSource
 import de.drazil.foodio.data.remote.DasKochrezeptSource
@@ -35,6 +36,10 @@ object ServiceLocator {
 
     val settingsStore: SettingsStore by lazy {
         SettingsStore(appContext)
+    }
+
+    val appUpdateChecker: AppUpdateChecker by lazy {
+        AppUpdateChecker(appContext)
     }
 
     val shoppingRepository: ShoppingRepository by lazy {
