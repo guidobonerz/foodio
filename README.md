@@ -28,6 +28,9 @@ Die Bottom-Bar führt zu den drei Modulen; die vierte Zelle ist der Barcode-Scan
 - Der Tab *Vorrat* zeigt den Bestand. Über die Top-Bar startet die **Inventur**,
   um Mengen durchzugehen und anzupassen. Aus dem Aktions-Menü landet ein Eintrag
   wieder auf der Einkaufsliste.
+- Fällt die Menge eines Vorrat-Eintrags auf 0, kann foodio ihn automatisch mit
+  der letzten Menge auf die Einkaufsliste setzen, vorher nachfragen oder nichts
+  tun – einstellbar unter *Einstellungen → Vorrat aufgebraucht*.
 
 **Barcode-Scan** – den Code auf der Verpackung scannen. Das Produkt wird bei
 Open Food Facts nachgeschlagen; im Sheet wählt man *In den Einkaufswagen* oder
@@ -50,12 +53,43 @@ optional gegliedert in Etappen (z. B. Vorteig/Hauptteig).
 DasKochrezept, …) suchen, nach Ernährung, Zeit, Schwierigkeit und Bewertung
 filtern und in die eigene Sammlung übernehmen.
 
+**Einstellungen** – über das Drei-Punkte-Menü oben rechts.
+
+- *Display anlassen*: wie lange das Display ohne Eingabe anbleibt, während
+  foodio geöffnet ist.
+- *Vorrat aufgebraucht*: Reaktion, wenn ein Vorrat-Eintrag auf 0 fällt (nichts
+  tun, nachfragen oder automatisch auf die Einkaufsliste).
+- *Über Foodio*: eigener Menüeintrag mit Logo, installierter Version und
+  Update-Prüfung gegen das jüngste GitHub-Release.
+
+## Installation & Updates
+
+Die App wird als signiertes APK über die
+[GitHub-Releases](https://github.com/guidobonerz/foodio/releases) verteilt
+(kein Play Store). Beim ersten Sideload verlangt Android, „unbekannte Apps"
+für den Browser zu erlauben; die Play-Protect-Warnung mit „Trotzdem
+installieren" bestätigen.
+
+foodio prüft beim App-Start (und im „Über Foodio"-Dialog), ob auf GitHub ein
+neueres Release liegt, und bietet den Download direkt an. Versionsnummer und
+`versionCode` werden beim Release-Build aus dem Git-Tag abgeleitet (`v2.0.8`
+⇒ Version 2.0.8, versionCode 20008), sodass sich jedes Release über das
+vorherige installieren lässt.
+
+Hinweis für Entwickler: Debug-Builds aus Android Studio sind mit einem anderen
+Schlüssel signiert als die Releases – beim Wechsel zwischen beiden die App
+einmal deinstallieren.
+
 ## Bauen
 
 ```bash
 ./gradlew installDebug   # auf verbundenem Gerät/Emulator installieren
 ./gradlew test           # Unit-Tests
 ```
+
+Ein Release entsteht durch Pushen eines Tags `v*` (z. B. `v2.0.9`): GitHub
+Actions baut das signierte APK und hängt es an das Release (siehe
+[.github/workflows/release.yml](.github/workflows/release.yml)).
 
 Weitere Details – Architektur, Datenmodell, Konventionen – stehen in
 [docs/](docs/) und in [CLAUDE.md](CLAUDE.md).
