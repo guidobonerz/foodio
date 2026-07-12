@@ -14,16 +14,27 @@ android {
         applicationId = "de.drazil.foodio"
         minSdk = 36        // nur Android 16+ (siehe docs/tech-stack.md)
         targetSdk = 36
-        versionCode = 1
-        // Beim Tag-Build in GitHub Actions (v0.1.0 → 0.1.0) folgt die Version
+        // Beim Tag-Build in GitHub Actions (v2.0.8 → 2.0.8) folgt die Version
         // dem Git-Tag; lokale Builds nutzen den Fallback. Angezeigt wird sie
         // im „Über Foodio"-Dialog des Einstellungs-Sheets.
-        val tagName = System.getenv("GITHUB_REF_NAME")
-        versionName = if (System.getenv("GITHUB_REF_TYPE") == "tag" && tagName != null) {
-            tagName.removePrefix("v")
-        } else {
-            "0.1.0"
-        }
+        val tagVersion = System.getenv("GITHUB_REF_NAME")
+            ?.takeIf { System.getenv("GITHUB_REF_TYPE") == "tag" }
+            ?.removePrefix("v")
+        versionName = tagVersion ?: "0.1.0"
+        // Der versionCode muss pro Release steigen, sonst verweigert Android
+        // die Installation über eine bestehende Version. Aus dem Tag abgeleitet:
+        // major*10000 + minor*100 + patch (v2.0.8 → 20008). Lokale Builds
+        // bleiben bei 1 – vor dem Installieren über ein Release deinstallieren.
+        versionCode = tagVersion
+            ?.split('.')
+            ?.map { part -> part.takeWhile(Char::isDigit) }
+            ?.takeIf { parts -> parts.isNotEmpty() && parts.all { it.isNotEmpty() } }
+            ?.let { parts ->
+                parts.getOrElse(0) { "0" }.toInt() * 10_000 +
+                    parts.getOrElse(1) { "0" }.toInt() * 100 +
+                    parts.getOrElse(2) { "0" }.toInt()
+            }
+            ?: 1
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
