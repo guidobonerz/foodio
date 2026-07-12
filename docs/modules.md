@@ -57,6 +57,10 @@ Vereint Einkaufsliste und Vorrat unter einem Dach, getrennt über zwei Tabs.
   auf die Einkaufsliste gesetzt werden (Abgleich über den Namen).
 - **Inventur** (über die Top-Bar): Bestand durchgehen, Mengen direkt anpassen,
   Gezähltes abhaken.
+- **Vorrat aufgebraucht** (Einstellung): Fällt die Menge eines Eintrags auf 0
+  (Bearbeiten-Panel oder Inventur), kann die App ihn automatisch mit der
+  **letzten Menge** auf die Einkaufsliste setzen, per Dialog nachfragen oder
+  nichts tun (Standard). Shop, Zustände und Gebinde-Inhalt wandern mit.
 
 ## Barcode-Scan (Bottom-Bar)
 

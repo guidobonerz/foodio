@@ -22,15 +22,17 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import de.drazil.foodio.R
 import de.drazil.foodio.data.prefs.DisplayKeepAwake
+import de.drazil.foodio.data.prefs.PantryZeroAction
 import de.drazil.foodio.ui.theme.Dimens
 
 /**
  * Einstellungs-Modul als Bottom-Sheet-Popup – gleicher Aufbau wie das
  * Filter-Panel des Kochportals (Titelzeile, Abschnitts-Überschrift,
- * umbrechende FilterChips). Aktuell nur die Display-Zeit (wie lange das
- * Display anbleibt, während die App aktiv ist); weitere Einstellungen bekommen
- * hier ihren eigenen Abschnitt. Änderungen wirken sofort – „Schließen" (oder
- * Wischen/Tippen daneben) schließt nur das Sheet.
+ * umbrechende FilterChips). Abschnitte: Display-Zeit (wie lange das Display
+ * anbleibt, während die App aktiv ist) und die Reaktion auf leer gewordene
+ * Vorrat-Einträge; weitere Einstellungen bekommen hier ihren eigenen
+ * Abschnitt. Änderungen wirken sofort – „Schließen" (oder Wischen/Tippen
+ * daneben) schließt nur das Sheet.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,6 +41,7 @@ fun SettingsSheet(
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
 ) {
     val keepAwake by viewModel.displayKeepAwake.collectAsStateWithLifecycle()
+    val pantryZero by viewModel.pantryZeroAction.collectAsStateWithLifecycle()
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -70,6 +73,22 @@ fun SettingsSheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
+            SectionTitle(stringResource(R.string.settings_pantry_zero_title))
+            ChipFlow {
+                pantryZeroOptions().forEach { (value, label) ->
+                    FilterChip(
+                        selected = value == pantryZero,
+                        onClick = { viewModel.setPantryZeroAction(value) },
+                        label = { Text(label) },
+                    )
+                }
+            }
+            Text(
+                text = stringResource(R.string.settings_pantry_zero_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
             Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.action_close))
             }
@@ -85,6 +104,13 @@ private fun keepAwakeOptions(): List<Pair<DisplayKeepAwake, String>> = listOf(
     DisplayKeepAwake.MIN_5 to stringResource(R.string.keep_awake_min_5),
     DisplayKeepAwake.MIN_10 to stringResource(R.string.keep_awake_min_10),
     DisplayKeepAwake.ALWAYS to stringResource(R.string.keep_awake_always),
+)
+
+@Composable
+private fun pantryZeroOptions(): List<Pair<PantryZeroAction, String>> = listOf(
+    PantryZeroAction.NONE to stringResource(R.string.pantry_zero_none),
+    PantryZeroAction.ASK to stringResource(R.string.pantry_zero_ask),
+    PantryZeroAction.AUTO_ADD to stringResource(R.string.pantry_zero_auto),
 )
 
 // Bewusst dieselben kleinen Bausteine wie im Filter-Panel des Kochportals

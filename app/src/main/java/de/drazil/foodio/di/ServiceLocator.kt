@@ -1,7 +1,9 @@
 package de.drazil.foodio.di
 
+import android.content.Context
 import de.drazil.foodio.data.ObjectBox
 import de.drazil.foodio.data.backup.RecipeBackupManager
+import de.drazil.foodio.data.prefs.SettingsStore
 import de.drazil.foodio.data.remote.BellaCucinaSource
 import de.drazil.foodio.data.remote.ChefkochSource
 import de.drazil.foodio.data.remote.DasKochrezeptSource
@@ -13,6 +15,7 @@ import de.drazil.foodio.data.remote.RezeptweltSource
 import de.drazil.foodio.data.repository.CookingPortalRepository
 import de.drazil.foodio.data.repository.ItemCatalogRepository
 import de.drazil.foodio.data.repository.PantryRepository
+import de.drazil.foodio.data.repository.PantryRestockCoordinator
 import de.drazil.foodio.data.repository.RecipeRepository
 import de.drazil.foodio.data.repository.ShoppingRepository
 
@@ -22,6 +25,17 @@ import de.drazil.foodio.data.repository.ShoppingRepository
  * Komplexität kann hier auf Hilt umgestellt werden, ohne die Aufrufer zu ändern.
  */
 object ServiceLocator {
+
+    private lateinit var appContext: Context
+
+    /** Einmalig aus der Application-Klasse aufrufen (analog ObjectBox.init). */
+    fun init(context: Context) {
+        appContext = context.applicationContext
+    }
+
+    val settingsStore: SettingsStore by lazy {
+        SettingsStore(appContext)
+    }
 
     val shoppingRepository: ShoppingRepository by lazy {
         ShoppingRepository(ObjectBox.store)
@@ -41,6 +55,10 @@ object ServiceLocator {
 
     val itemCatalogRepository: ItemCatalogRepository by lazy {
         ItemCatalogRepository(ObjectBox.store)
+    }
+
+    val pantryRestockCoordinator: PantryRestockCoordinator by lazy {
+        PantryRestockCoordinator(settingsStore, pantryRepository, shoppingRepository)
     }
 
     val cookingPortalRepository: CookingPortalRepository by lazy {

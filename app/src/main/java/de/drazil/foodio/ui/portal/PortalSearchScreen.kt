@@ -25,7 +25,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -169,18 +168,6 @@ private fun SearchBar(
             onValueChange = onQueryChange,
             label = stringResource(R.string.portal_search_hint),
             modifier = Modifier.weight(1f),
-            trailingIcon = if (query.isNotEmpty()) {
-                {
-                    IconButton(onClick = { onQueryChange("") }) {
-                        Icon(
-                            painterResource(R.drawable.ic_close),
-                            stringResource(R.string.portal_action_clear_query),
-                        )
-                    }
-                }
-            } else {
-                null
-            },
         )
         Spacer(Modifier.width(Dimens.SmallGap))
         // Aktive Filter werden über die Brand-Färbung des Buttons signalisiert.

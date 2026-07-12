@@ -10,6 +10,7 @@ import de.drazil.foodio.data.model.Shop
 import de.drazil.foodio.data.model.ShoppingItem
 import de.drazil.foodio.data.repository.ItemCatalogRepository
 import de.drazil.foodio.data.repository.PantryRepository
+import de.drazil.foodio.data.repository.PantryRestockCoordinator
 import de.drazil.foodio.data.repository.ShoppingRepository
 import de.drazil.foodio.di.ServiceLocator
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +25,7 @@ class PantryViewModel(
     private val repo: PantryRepository,
     private val shoppingRepo: ShoppingRepository,
     catalog: ItemCatalogRepository,
+    private val restock: PantryRestockCoordinator,
 ) : ViewModel() {
 
     val items: StateFlow<List<PantryItem>> =
@@ -65,6 +67,9 @@ class PantryViewModel(
         contentUnitName: String? = null
     ) = viewModelScope.launch(Dispatchers.IO) {
         val existing = if (id != 0L) repo.getItem(id) else null
+        // Vor dem Überschreiben festhalten – die „letzte Menge" wandert beim
+        // Leerwerden je nach Einstellung mit auf die Einkaufsliste.
+        val previousQuantity = existing?.quantity
         val item = (existing ?: PantryItem()).apply {
             this.id = id
             this.name = name.trim()
@@ -75,6 +80,9 @@ class PantryViewModel(
             this.contentUnit = contentUnitName
         }
         repo.upsertItem(item, shopId)
+        if (previousQuantity != null && previousQuantity > 0 && quantity <= 0.0) {
+            restock.onItemDepleted(item.id, previousQuantity)
+        }
     }
 
     suspend fun loadItem(id: Long): PantryItem? =
@@ -83,8 +91,12 @@ class PantryViewModel(
     /** Setzt die Menge eines Eintrags direkt (Inventur); nie unter 0. */
     fun setQuantity(id: Long, quantity: Double) = viewModelScope.launch(Dispatchers.IO) {
         val item = repo.getItem(id) ?: return@launch
+        val previousQuantity = item.quantity
         item.quantity = quantity.coerceAtLeast(0.0)
         repo.upsertItem(item)
+        if (previousQuantity > 0 && item.quantity <= 0.0) {
+            restock.onItemDepleted(id, previousQuantity)
+        }
     }
 
     fun delete(id: Long) = viewModelScope.launch(Dispatchers.IO) {
@@ -130,7 +142,8 @@ class PantryViewModel(
                 PantryViewModel(
                     ServiceLocator.pantryRepository,
                     ServiceLocator.shoppingRepository,
-                    ServiceLocator.itemCatalogRepository
+                    ServiceLocator.itemCatalogRepository,
+                    ServiceLocator.pantryRestockCoordinator,
                 )
             }
         }

@@ -29,6 +29,23 @@ enum class DisplayKeepAwake(val timeoutMinutes: Int? = null) {
 }
 
 /**
+ * Was passieren soll, wenn die Menge eines Vorrat-Eintrags auf 0 fällt:
+ * [NONE] tut nichts (bisheriges Verhalten), [ASK] fragt per Dialog nach, ob
+ * der Eintrag mit der letzten Menge auf die Einkaufsliste soll, [AUTO_ADD]
+ * setzt ihn ohne Rückfrage darauf. Ausgewertet im PantryRestockCoordinator.
+ */
+enum class PantryZeroAction {
+    NONE,
+    ASK,
+    AUTO_ADD;
+
+    companion object {
+        /** Bisheriges Verhalten der App: beim Leerwerden passiert nichts. */
+        val DEFAULT = NONE
+    }
+}
+
+/**
  * Persistiert die App-Einstellungen (Einstellungs-Modul) via
  * [SharedPreferences] – wie [PortalFilterStore] bewusst ohne ObjectBox, denn es
  * sind reine UI-Präferenzen, keine Domänendaten. Enums werden über ihren `name`
@@ -62,8 +79,28 @@ class SettingsStore(context: Context) {
         awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
+    fun loadPantryZeroAction(): PantryZeroAction {
+        val name = prefs.getString(KEY_PANTRY_ZERO_ACTION, null) ?: return PantryZeroAction.DEFAULT
+        return runCatching { PantryZeroAction.valueOf(name) }.getOrDefault(PantryZeroAction.DEFAULT)
+    }
+
+    fun savePantryZeroAction(value: PantryZeroAction) {
+        prefs.edit().putString(KEY_PANTRY_ZERO_ACTION, value.name).apply()
+    }
+
+    /** Aktueller Wert plus jede spätere Änderung (analog [observeDisplayKeepAwake]). */
+    fun observePantryZeroAction(): Flow<PantryZeroAction> = callbackFlow {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == KEY_PANTRY_ZERO_ACTION) trySend(loadPantryZeroAction())
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        send(loadPantryZeroAction())
+        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+
     companion object {
         private const val PREFS = "app_settings"
         private const val KEY_DISPLAY_KEEP_AWAKE = "display_keep_awake"
+        private const val KEY_PANTRY_ZERO_ACTION = "pantry_zero_action"
     }
 }

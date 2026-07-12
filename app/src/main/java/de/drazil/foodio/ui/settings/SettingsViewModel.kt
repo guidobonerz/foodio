@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import de.drazil.foodio.data.prefs.DisplayKeepAwake
+import de.drazil.foodio.data.prefs.PantryZeroAction
 import de.drazil.foodio.data.prefs.SettingsStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
@@ -33,6 +34,16 @@ class SettingsViewModel(
 
     fun setDisplayKeepAwake(value: DisplayKeepAwake) {
         viewModelScope.launch(Dispatchers.IO) { store.saveDisplayKeepAwake(value) }
+    }
+
+    /** Reaktion auf leer gewordene Vorrat-Einträge (siehe [PantryZeroAction]). */
+    val pantryZeroAction: StateFlow<PantryZeroAction> =
+        store.observePantryZeroAction()
+            .flowOn(Dispatchers.IO)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, PantryZeroAction.DEFAULT)
+
+    fun setPantryZeroAction(value: PantryZeroAction) {
+        viewModelScope.launch(Dispatchers.IO) { store.savePantryZeroAction(value) }
     }
 
     companion object {

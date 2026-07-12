@@ -63,6 +63,14 @@ fun foodioFieldColors(): TextFieldColors = OutlinedTextFieldDefaults.colors(
 
 private val FieldTextStyle = TextStyle(fontWeight = FontWeight.Bold, fontSize = 16.sp, color = White)
 
+/** Kreuz am rechten Feldrand, das die Eingabe leert. */
+@Composable
+private fun ClearFieldButton(onClick: () -> Unit) {
+    IconButton(onClick = onClick) {
+        Icon(painterResource(R.drawable.ic_close), stringResource(R.string.action_clear_input))
+    }
+}
+
 /**
  * Schwebende Feld-Beschriftung. Erst wenn das Label nach oben schwebt
  * ([floated], d. h. Fokus oder Inhalt), bekommt es die kleine „Plakette":
@@ -98,7 +106,10 @@ private fun FieldLabel(text: String, floated: Boolean) {
     )
 }
 
-/** Einzeiliges/mehrzeiliges Textfeld. */
+/**
+ * Einzeiliges/mehrzeiliges Textfeld. Enthält es Text, erscheint rechts ein
+ * Kreuz zum Leeren; ein eigenes [trailingIcon] hat Vorrang.
+ */
 @Composable
 fun FoodioTextField(
     value: String,
@@ -123,7 +134,11 @@ fun FoodioTextField(
         minLines = minLines,
         isError = isError,
         supportingText = supportingText?.let { { Text(it) } },
-        trailingIcon = trailingIcon,
+        trailingIcon = trailingIcon ?: if (value.isNotEmpty()) {
+            { ClearFieldButton(onClick = { onValueChange("") }) }
+        } else {
+            null
+        },
         textStyle = FieldTextStyle,
         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = keyboardType),
         colors = foodioFieldColors(),
@@ -262,6 +277,16 @@ fun AutocompleteField(
             },
             label = { FieldLabel(label, floated = focused || value.isNotEmpty()) },
             singleLine = true,
+            trailingIcon = if (value.isNotEmpty()) {
+                {
+                    ClearFieldButton(onClick = {
+                        onValueChange("")
+                        expanded = false
+                    })
+                }
+            } else {
+                null
+            },
             textStyle = FieldTextStyle,
             colors = foodioFieldColors(),
             interactionSource = interactionSource,

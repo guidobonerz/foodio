@@ -10,6 +10,7 @@
     <string name="action_save">Speichern</string>
     <string name="action_add">Hinzufügen</string>
     <string name="action_close">Schließen</string>
+    <string name="action_clear_input">Eingabe löschen</string>
 
     <!-- Löschen bestätigen -->
     <string name="confirm_delete_title">Löschen?</string>
@@ -80,6 +81,14 @@
     <string name="keep_awake_min_5">5 Minuten</string>
     <string name="keep_awake_min_10">10 Minuten</string>
     <string name="keep_awake_always">Immer an</string>
+    <string name="settings_pantry_zero_title">Vorrat aufgebraucht</string>
+    <string name="settings_pantry_zero_hint">Was passieren soll, wenn die Menge eines Vorrat-Eintrags auf 0 fällt: automatisch mit der letzten Menge auf die Einkaufsliste setzen, erst nachfragen oder nichts tun.</string>
+    <string name="pantry_zero_none">Nichts tun</string>
+    <string name="pantry_zero_ask">Nachfragen</string>
+    <string name="pantry_zero_auto">Automatisch auf die Liste</string>
+    <string name="pantry_zero_dialog_title">Auf die Einkaufsliste setzen?</string>
+    <string name="pantry_zero_dialog_message">%1$s ist aufgebraucht. Mit der letzten Menge (%2$s %3$s) auf die Einkaufsliste setzen?</string>
+    <string name="pantry_zero_added">%1$s auf die Einkaufsliste gesetzt</string>
 
     <!-- Rezepte -->
     <string name="recipes_title">Rezepte</string>
@@ -177,7 +186,6 @@
     <string name="portal_title">Kochportal</string>
     <string name="portal_search_hint">Rezept suchen</string>
     <string name="portal_action_search">Suchen</string>
-    <string name="portal_action_clear_query">Suchfeld leeren</string>
     <string name="portal_action_import">Rezept übernehmen</string>
     <string name="portal_start_title">Rezepte aus Kochportalen</string>
     <string name="portal_start_subtitle">Gib oben einen Suchbegriff ein, um Rezepte zu finden und in deine Sammlung zu übernehmen.</string>
