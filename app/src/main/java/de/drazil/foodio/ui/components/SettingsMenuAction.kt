@@ -14,8 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import de.drazil.foodio.R
-import de.drazil.foodio.ui.settings.AboutDialog
-import de.drazil.foodio.ui.settings.LanguageDialog
+import de.drazil.foodio.ui.settings.AboutSheet
+import de.drazil.foodio.ui.settings.LanguageSheet
 import de.drazil.foodio.ui.settings.SettingsSheet
 
 /**
@@ -23,8 +23,8 @@ import de.drazil.foodio.ui.settings.SettingsSheet
  * der einzige Weg in das Einstellungs-Modul. Der Eintrag „Einstellungen"
  * öffnet das [SettingsSheet] als Popup über dem aktuellen Screen (kein
  * Navigationsziel); darunter wählt „Sprache" die App-Sprache im
- * [LanguageDialog], und „Über Foodio" öffnet den [AboutDialog] (Logo,
- * Version, Update-Prüfung). Als **letzte** Aktion in
+ * [LanguageSheet], und „Über Foodio" öffnet das [AboutSheet] (Logo,
+ * Version, Update-Prüfung) – beide ebenfalls als Bottom-Sheet. Als **letzte** Aktion in
  * `FoodioScaffold(actions = …)` einhängen, damit es ganz rechts sitzt.
  */
 @Composable
@@ -81,10 +81,10 @@ fun SettingsMenuAction() {
     }
 
     if (showLanguage) {
-        LanguageDialog(onDismiss = { showLanguage = false })
+        LanguageSheet(onDismiss = { showLanguage = false })
     }
 
     if (showAbout) {
-        AboutDialog(onDismiss = { showAbout = false })
+        AboutSheet(onDismiss = { showAbout = false })
     }
 }

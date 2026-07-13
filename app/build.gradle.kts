@@ -60,6 +60,13 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Eigene applicationId, damit Debug- und Release-Build (verschieden
+            // signiert) parallel auf einem Gerät installierbar sind. Der Code
+            // nutzt überall context.packageName, daher unkritisch.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             // R8: kleinerer und schnellerer Code – Performance nur im
             // Release-Build (nicht im Debug-Build) beurteilen.

@@ -4,15 +4,19 @@ import android.app.LocaleManager
 import android.content.Context
 import android.os.LocaleList
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -56,46 +60,59 @@ enum class AppLanguage(val tag: String?, @param:StringRes val labelRes: Int) {
 }
 
 /**
- * Sprach-Auswahl als Dialog – geöffnet über den Eintrag „Sprache" im
- * Überlaufmenü (siehe SettingsMenuAction). Antippen einer Sprache übernimmt
- * sie sofort und schließt den Dialog.
+ * Sprach-Auswahl als Bottom-Sheet – geöffnet über den Eintrag „Sprache" im
+ * Überlaufmenü (siehe SettingsMenuAction), gleicher Aufbau wie das
+ * [SettingsSheet]. Antippen einer Sprache übernimmt sie sofort und schließt
+ * das Sheet.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LanguageDialog(onDismiss: () -> Unit) {
+fun LanguageSheet(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val current = remember { AppLanguage.current(context) }
 
-    AlertDialog(
+    ModalBottomSheet(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.language_dialog_title)) },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
-        },
-        text = {
-            Column(Modifier.fillMaxWidth()) {
-                AppLanguage.entries.forEach { language ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = language == current,
-                                role = Role.RadioButton,
-                                onClick = {
-                                    AppLanguage.apply(context, language)
-                                    onDismiss()
-                                },
-                            )
-                            .padding(vertical = Dimens.SmallGap),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RadioButton(selected = language == current, onClick = null)
-                        Text(
-                            text = stringResource(language.labelRes),
-                            modifier = Modifier.padding(start = Dimens.SmallGap),
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.ScreenPadding)
+                .padding(bottom = Dimens.SectionGap),
+            verticalArrangement = Arrangement.spacedBy(Dimens.SmallGap),
+        ) {
+            Text(
+                text = stringResource(R.string.language_dialog_title),
+                style = MaterialTheme.typography.titleLarge,
+            )
+
+            AppLanguage.entries.forEach { language ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .selectable(
+                            selected = language == current,
+                            role = Role.RadioButton,
+                            onClick = {
+                                AppLanguage.apply(context, language)
+                                onDismiss()
+                            },
                         )
-                    }
+                        .padding(vertical = Dimens.SmallGap),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    RadioButton(selected = language == current, onClick = null)
+                    Text(
+                        text = stringResource(language.labelRes),
+                        modifier = Modifier.padding(start = Dimens.SmallGap),
+                    )
                 }
             }
-        },
-    )
+
+            Button(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.action_cancel))
+            }
+        }
+    }
 }

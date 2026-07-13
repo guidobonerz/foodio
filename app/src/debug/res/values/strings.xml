@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Überschreibt den App-Namen im Debug-Build, damit sich Debug- und
+     Release-App auf dem Launcher unterscheiden lassen. -->
+<resources>
+    <string name="app_name">foodio (Debug)</string>
+</resources>
