@@ -23,6 +23,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -142,19 +143,24 @@ private fun PantryRow(item: PantryItem, onClick: () -> Unit, onShowActions: () -
                 text = item.name.ifBlank { stringResource(R.string.item_unnamed) },
                 style = MaterialTheme.typography.bodyLarge,
             )
+            val resources = LocalResources.current
             val conditions = item.conditionList
-            val suffix = if (conditions.isNotEmpty()) "  ·  ${conditions.joinToString(", ") { it.label }}" else ""
+            val suffix = if (conditions.isNotEmpty()) {
+                "  ·  ${conditions.joinToString(", ") { resources.getString(it.labelRes) }}"
+            } else {
+                ""
+            }
             // Gebinde-Inhalt anzeigen, falls hinterlegt (z. B. „1 Flasche à 0,75 Liter").
             val content = item.contentQuantity?.let { cq ->
                 " " + stringResource(
                     R.string.content_per_unit_label,
                     formatQuantity(cq),
-                    (item.contentMeasurementUnit ?: MeasurementUnit.LITER).label,
+                    stringResource((item.contentMeasurementUnit ?: MeasurementUnit.LITER).labelRes),
                 )
             }.orEmpty()
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "${formatQuantity(item.quantity)} ${item.measurementUnit.label}$content$suffix",
+                    text = "${formatQuantity(item.quantity)} ${stringResource(item.measurementUnit.labelRes)}$content$suffix",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

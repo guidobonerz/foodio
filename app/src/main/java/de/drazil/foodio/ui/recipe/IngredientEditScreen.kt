@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,6 +44,8 @@ fun IngredientEditScreen(
 ) {
     val suggestions by viewModel.nameSuggestions.collectAsStateWithLifecycle()
     val isNew = index < 0
+    // Für Enum-Labels in Nicht-Composable-Lambdas (Dropdown-Optionen).
+    val resources = LocalResources.current
 
     var name by remember { mutableStateOf("") }
     var quantity by remember { mutableStateOf("1") }
@@ -114,7 +117,7 @@ fun IngredientEditScreen(
                     label = stringResource(R.string.field_unit),
                     options = MeasurementUnit.entries,
                     selected = unit,
-                    optionLabel = { it.label },
+                    optionLabel = { resources.getString(it.labelRes) },
                     onSelected = { unit = it },
                     modifier = Modifier.weight(1f),
                 )
@@ -128,14 +131,14 @@ fun IngredientEditScreen(
                         onValueChange = { input ->
                             contentQuantity = input.filter { it.isDigit() || it == '.' || it == ',' }.replace(',', '.')
                         },
-                        label = stringResource(R.string.field_content_quantity, unit.label),
+                        label = stringResource(R.string.field_content_quantity, stringResource(unit.labelRes)),
                         modifier = Modifier.weight(2f),
                     )
                     FoodioDropdownField(
                         label = stringResource(R.string.field_unit),
                         options = MeasurementUnit.MEASURE,
                         selected = contentUnit,
-                        optionLabel = { it.label },
+                        optionLabel = { resources.getString(it.labelRes) },
                         onSelected = { contentUnit = it },
                         modifier = Modifier.weight(1f),
                     )

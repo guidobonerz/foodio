@@ -89,6 +89,11 @@
     <string name="pantry_zero_dialog_title">Auf die Einkaufsliste setzen?</string>
     <string name="pantry_zero_dialog_message">%1$s ist aufgebraucht. Mit der letzten Menge (%2$s %3$s) auf die Einkaufsliste setzen?</string>
     <string name="pantry_zero_added">%1$s auf die Einkaufsliste gesetzt</string>
+    <string name="settings_language">Sprache</string>
+    <string name="language_dialog_title">Sprache wählen</string>
+    <string name="language_system">Systemsprache</string>
+    <string name="language_german">Deutsch</string>
+    <string name="language_english">English</string>
     <string name="settings_about">Über Foodio</string>
     <string name="about_version">Version %1$s</string>
     <string name="about_update_checking">Suche nach Updates …</string>
@@ -247,4 +252,43 @@
     <string name="rating_min3">≥ 3★</string>
     <string name="rating_min4">≥ 4★</string>
     <string name="rating_min45">≥ 4,5★</string>
+
+    <!-- Maßeinheiten (MeasurementUnit) -->
+    <string name="unit_liter">Liter</string>
+    <string name="unit_milliliter">Milliliter</string>
+    <string name="unit_gram">Gramm</string>
+    <string name="unit_kilogram">Kilogramm</string>
+    <string name="unit_piece">Stück</string>
+    <string name="unit_crate">Kasten</string>
+    <string name="unit_pack">Packung</string>
+    <string name="unit_bottle">Flasche</string>
+    <string name="unit_can">Dose</string>
+    <string name="unit_bunch">Bund</string>
+    <string name="unit_tablespoon">Esslöffel</string>
+    <string name="unit_teaspoon">Teelöffel</string>
+    <string name="unit_pinch">Prise</string>
+    <string name="unit_leaf">Blatt</string>
+
+    <!-- Zustände (IngredientCondition) -->
+    <string name="condition_red">rot</string>
+    <string name="condition_green">grün</string>
+    <string name="condition_yellow">gelb</string>
+    <string name="condition_spicy">scharf</string>
+    <string name="condition_bitter">bitter</string>
+    <string name="condition_sweet">süss</string>
+    <string name="condition_sour">sauer</string>
+    <string name="condition_dry">trocken</string>
+    <string name="condition_warm">warm</string>
+    <string name="condition_cold">kalt</string>
+    <string name="condition_whisked">verquirlt</string>
+    <string name="condition_ground">gemahlen</string>
+    <string name="condition_whole">ganz</string>
+    <string name="condition_chopped">gehackt</string>
+    <string name="condition_pureed">püriert</string>
+    <string name="condition_halved">halbiert</string>
+    <string name="condition_chunky">stückig</string>
+    <string name="condition_smoked">geräuchert</string>
+    <string name="condition_pickled">eingelegt</string>
+    <string name="condition_large">gross</string>
+    <string name="condition_small">klein</string>
 </resources>

@@ -130,7 +130,7 @@ private fun InventoryRow(
                     text = stringResource(
                         R.string.content_per_unit_label,
                         formatQuantity(cq),
-                        (item.contentMeasurementUnit ?: MeasurementUnit.LITER).label,
+                        stringResource((item.contentMeasurementUnit ?: MeasurementUnit.LITER).labelRes),
                     ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -143,7 +143,7 @@ private fun InventoryRow(
                 text = new
                 new.replace(',', '.').toDoubleOrNull()?.let { onQuantityChange(it.coerceAtLeast(0.0)) }
             },
-            label = item.measurementUnit.label,
+            label = stringResource(item.measurementUnit.labelRes),
             modifier = Modifier.width(180.dp),
         )
     }

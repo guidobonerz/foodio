@@ -35,7 +35,7 @@ fun ConditionSelector(
                 FilterChip(
                     selected = condition in selected,
                     onClick = { onToggle(condition) },
-                    label = { Text(condition.label) },
+                    label = { Text(stringResource(condition.labelRes)) },
                 )
             }
         }

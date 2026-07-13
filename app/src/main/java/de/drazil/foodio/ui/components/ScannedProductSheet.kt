@@ -87,7 +87,8 @@ fun ScannedProductSheet(
 
             // Was beim Übernehmen tatsächlich verbucht wird (Fallback: 1 Stück).
             val bookedQuantity =
-                "${formatQuantity(product.quantity ?: 1.0)} ${(product.unit ?: MeasurementUnit.STUECK).label}"
+                "${formatQuantity(product.quantity ?: 1.0)} " +
+                    stringResource((product.unit ?: MeasurementUnit.STUECK).labelRes)
             DetailRow(stringResource(R.string.scan_field_parsed), bookedQuantity)
             product.rawQuantity?.let { DetailRow(stringResource(R.string.scan_field_package), it) }
             product.nutriScore?.let { DetailRow(stringResource(R.string.scan_field_nutriscore), it) }

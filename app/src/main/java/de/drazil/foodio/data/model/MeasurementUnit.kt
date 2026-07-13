@@ -1,26 +1,30 @@
 package de.drazil.foodio.data.model
 
+import androidx.annotation.StringRes
+import de.drazil.foodio.R
+
 /**
  * Mengeneinheiten für Artikel. Wird in der DB als String (enum.name)
  * gespeichert, damit neue Einheiten ohne DB-Migration ergänzt werden können
- * (siehe docs/conventions.md).
+ * (siehe docs/conventions.md). Der Anzeigename kommt als String-Ressource
+ * ([labelRes]), damit er der App-Sprache folgt.
  */
-enum class MeasurementUnit(val label: String) {
-    LITER("Liter"),
-    MILLILITER("Milliliter"),
-    GRAMM("Gramm"),
-    KILOGRAMM("Kilogramm"),
-    STUECK("Stück"),
-    KASTEN("Kasten"),
-    PACKUNG("Packung"),
-    FLASCHE("Flasche"),
-    DOSE("Dose"),
-    BUND("Bund"),
-    ESSLOEFFEL("Esslöffel"),
-    TEELOEFFEL("Teelöffel"),
-    PRISE("Prise"),
+enum class MeasurementUnit(@param:StringRes val labelRes: Int) {
+    LITER(R.string.unit_liter),
+    MILLILITER(R.string.unit_milliliter),
+    GRAMM(R.string.unit_gram),
+    KILOGRAMM(R.string.unit_kilogram),
+    STUECK(R.string.unit_piece),
+    KASTEN(R.string.unit_crate),
+    PACKUNG(R.string.unit_pack),
+    FLASCHE(R.string.unit_bottle),
+    DOSE(R.string.unit_can),
+    BUND(R.string.unit_bunch),
+    ESSLOEFFEL(R.string.unit_tablespoon),
+    TEELOEFFEL(R.string.unit_teaspoon),
+    PRISE(R.string.unit_pinch),
 
-    LEAF("Blatt");
+    LEAF(R.string.unit_leaf);
 
 
     /**

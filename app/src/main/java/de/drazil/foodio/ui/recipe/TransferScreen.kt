@@ -97,7 +97,7 @@ fun TransferScreen(
                         )
                         Column(Modifier.weight(1f)) {
                             Text(
-                                text = "${ing.name} – ${formatQuantity(ing.quantity)} ${ing.measurementUnit.label}",
+                                text = "${ing.name} – ${formatQuantity(ing.quantity)} ${stringResource(ing.measurementUnit.labelRes)}",
                                 style = MaterialTheme.typography.bodyLarge,
                             )
                             if (inPantry(ing)) {

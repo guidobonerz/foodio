@@ -87,6 +87,14 @@ android {
     buildFeatures {
         compose = true
     }
+
+    androidResources {
+        // Nur die unterstützten App-Sprachen paketieren – so fallen auch die
+        // mitgelieferten Bibliothekstexte (Material & Co.) bei einer nicht
+        // unterstützten Systemsprache auf Deutsch/Englisch zurück, statt der
+        // App-Sprache zu widersprechen.
+        localeFilters += listOf("de", "en")
+    }
 }
 
 dependencies {

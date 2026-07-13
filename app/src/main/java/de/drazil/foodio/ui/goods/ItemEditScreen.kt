@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,6 +56,8 @@ fun ItemEditScreen(
     pantryViewModel: PantryViewModel = viewModel(factory = PantryViewModel.Factory),
 ) {
     val isNew = itemId == 0L
+    // Für Enum-Labels in Nicht-Composable-Lambdas (Dropdown-Optionen).
+    val resources = LocalResources.current
     // Namensvorschläge und Shops kommen aus demselben Stamm; hier durchgängig
     // über das Pantry-ViewModel bezogen, gebraucht werden sie in beiden Modi.
     val suggestions by pantryViewModel.nameSuggestions.collectAsStateWithLifecycle()
@@ -146,7 +149,7 @@ fun ItemEditScreen(
                     label = stringResource(R.string.field_unit),
                     options = MeasurementUnit.entries,
                     selected = unit,
-                    optionLabel = { it.label },
+                    optionLabel = { resources.getString(it.labelRes) },
                     onSelected = { unit = it },
                     modifier = Modifier.weight(1f),
                 )
@@ -158,7 +161,7 @@ fun ItemEditScreen(
                     FoodioNumberField(
                         value = contentQuantity,
                         onValueChange = { contentQuantity = it },
-                        label = stringResource(R.string.field_content_quantity, unit.label),
+                        label = stringResource(R.string.field_content_quantity, stringResource(unit.labelRes)),
                         modifier = Modifier.weight(2f),
                         isError = contentQuantity.isNotBlank() && !contentValid,
                     )
@@ -166,7 +169,7 @@ fun ItemEditScreen(
                         label = stringResource(R.string.field_unit),
                         options = MeasurementUnit.MEASURE,
                         selected = contentUnit,
-                        optionLabel = { it.label },
+                        optionLabel = { resources.getString(it.labelRes) },
                         onSelected = { contentUnit = it },
                         modifier = Modifier.weight(1f),
                     )

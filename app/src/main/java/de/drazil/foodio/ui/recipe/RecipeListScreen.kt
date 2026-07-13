@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -78,6 +79,7 @@ fun RecipeListScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val snackbar = rememberSnackbarHostState()
     var pendingDelete by remember { mutableStateOf<RecipeRowUi?>(null) }
@@ -95,7 +97,7 @@ fun RecipeListScreen(
             val ok = runCatching {
                 context.contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) }
             }.isSuccess
-            snackbar.showSnackbar(context.getString(if (ok) R.string.export_done else R.string.import_error))
+            snackbar.showSnackbar(resources.getString(if (ok) R.string.export_done else R.string.import_error))
         }
     }
 
@@ -106,9 +108,9 @@ fun RecipeListScreen(
         val r = runCatching { viewModel.importJson(content) }.getOrNull()
         snackbar.showSnackbar(
             when {
-                r == null -> context.getString(R.string.import_error)
-                r.skipped > 0 -> context.getString(R.string.import_done_skipped, r.imported, r.skipped)
-                else -> context.getString(R.string.import_done, r.imported)
+                r == null -> resources.getString(R.string.import_error)
+                r.skipped > 0 -> resources.getString(R.string.import_done_skipped, r.imported, r.skipped)
+                else -> resources.getString(R.string.import_done, r.imported)
             },
         )
         onScannedQrConsumed()
@@ -125,10 +127,10 @@ fun RecipeListScreen(
             val result = content?.let { runCatching { viewModel.importJson(it) }.getOrNull() }
             snackbar.showSnackbar(
                 when {
-                    result == null -> context.getString(R.string.import_error)
+                    result == null -> resources.getString(R.string.import_error)
                     result.skipped > 0 ->
-                        context.getString(R.string.import_done_skipped, result.imported, result.skipped)
-                    else -> context.getString(R.string.import_done, result.imported)
+                        resources.getString(R.string.import_done_skipped, result.imported, result.skipped)
+                    else -> resources.getString(R.string.import_done, result.imported)
                 },
             )
         }

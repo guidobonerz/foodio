@@ -40,17 +40,19 @@ data class Shop(
     var note: String? = null
 )
 
-enum class MeasurementUnit(val label: String) {
-    LITER("Liter"),
-    MILLILITER("Milliliter"),
-    GRAMM("Gramm"),
-    KILOGRAMM("Kilogramm"),
-    STUECK("Stück"),
-    KASTEN("Kasten"),
-    PACKUNG("Packung"),
-    FLASCHE("Flasche"),
-    DOSE("Dose"),
-    BUND("Bund")
+// Anzeigename als String-Ressource, damit er der App-Sprache folgt
+// (Deutsch/Englisch, siehe docs/conventions.md).
+enum class MeasurementUnit(@param:StringRes val labelRes: Int) {
+    LITER(R.string.unit_liter),
+    MILLILITER(R.string.unit_milliliter),
+    GRAMM(R.string.unit_gram),
+    KILOGRAMM(R.string.unit_kilogram),
+    STUECK(R.string.unit_piece),
+    KASTEN(R.string.unit_crate),
+    PACKUNG(R.string.unit_pack),
+    FLASCHE(R.string.unit_bottle),
+    DOSE(R.string.unit_can),
+    BUND(R.string.unit_bunch)
 }
 ```
 

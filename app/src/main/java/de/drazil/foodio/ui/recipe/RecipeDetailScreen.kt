@@ -33,6 +33,7 @@ import android.content.Context
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -371,19 +372,24 @@ private fun IngredientRow(
                 text = scaled.name.ifBlank { stringResource(R.string.field_ingredient_name) },
                 style = MaterialTheme.typography.bodyLarge,
             )
+            val resources = LocalResources.current
             val conditions = scaled.conditionList
-            val suffix = if (conditions.isNotEmpty()) "  ·  ${conditions.joinToString(", ") { it.label }}" else ""
+            val suffix = if (conditions.isNotEmpty()) {
+                "  ·  ${conditions.joinToString(", ") { resources.getString(it.labelRes) }}"
+            } else {
+                ""
+            }
             // Gebinde-Inhalt (z. B. „à 0,75 Liter") skaliert nicht mit den
             // Portionen – er beschreibt das einzelne Gebinde.
             val content = original.contentQuantity?.let { cq ->
                 " " + stringResource(
                     R.string.content_per_unit_label,
                     formatQuantity(cq),
-                    original.contentMeasurementUnit?.label.orEmpty(),
+                    original.contentMeasurementUnit?.let { stringResource(it.labelRes) }.orEmpty(),
                 )
             }.orEmpty()
             Text(
-                text = "${formatQuantity(scaled.quantity)} ${scaled.measurementUnit.label}$content$suffix",
+                text = "${formatQuantity(scaled.quantity)} ${stringResource(scaled.measurementUnit.labelRes)}$content$suffix",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -489,25 +495,28 @@ private fun StageSection(
 
 /** Baut die Druck-/PDF-Darstellung eines Rezepts als HTML (für [RecipePrinter]). */
 private fun buildRecipeHtml(context: Context, detail: RecipeDetail): String {
+    val resources = context.resources
     val r = detail.recipe
     fun esc(s: String) = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
     val meta = buildList {
-        add("${context.getString(R.string.recipe_portions_label)}: ${r.servings}")
-        if (!r.difficulty.isNullOrBlank()) add("${context.getString(R.string.recipe_difficulty)}: ${esc(r.difficulty!!)}")
-        if (!r.prepTime.isNullOrBlank()) add("${context.getString(R.string.recipe_prep_time)}: ${esc(r.prepTime!!)}")
+        add("${resources.getString(R.string.recipe_portions_label)}: ${r.servings}")
+        if (!r.difficulty.isNullOrBlank()) add("${resources.getString(R.string.recipe_difficulty)}: ${esc(r.difficulty!!)}")
+        if (!r.prepTime.isNullOrBlank()) add("${resources.getString(R.string.recipe_prep_time)}: ${esc(r.prepTime!!)}")
         if (!r.nutrition.isNullOrBlank()) add(esc(r.nutrition!!))
     }.joinToString(" · ")
 
     val ingredients = detail.ingredients.joinToString("") { ing ->
-        "<li>${esc(formatQuantity(ing.quantity))} ${esc(ing.measurementUnit.label)} ${esc(ing.name)}</li>"
+        "<li>${esc(formatQuantity(ing.quantity))} ${esc(resources.getString(ing.measurementUnit.labelRes))} ${esc(ing.name)}</li>"
     }
     // Zubereitung ist bei bearbeiteten Rezepten HTML, sonst Klartext mit
     // Zeilenumbrüchen. Mengen-Platzhalter vorher auf die Basis-Portionen
     // auflösen, damit im Druck echte Mengen statt `{{…}}` stehen.
     val allIngredients = detail.allIngredients
     fun stepsToHtml(s: String): String {
-        val resolved = substituteAmounts(s, allIngredients, r.servings, r.servings)
+        val resolved = substituteAmounts(s, allIngredients, r.servings, r.servings) {
+            resources.getString(it.labelRes)
+        }
         return if (resolved.contains('<') && resolved.contains('>')) resolved else esc(resolved).replace("\n", "<br>")
     }
     val stepsHtml = stepsToHtml(r.steps)
@@ -517,10 +526,10 @@ private fun buildRecipeHtml(context: Context, detail: RecipeDetail): String {
         val s = sw.stage
         val dur = if (!s.duration.isNullOrBlank()) " <span class=\"meta\">(${esc(s.duration!!)})</span>" else ""
         val stIngredients = sw.ingredients.joinToString("") {
-            "<li>${esc(formatQuantity(it.quantity))} ${esc(it.measurementUnit.label)} ${esc(it.name)}</li>"
+            "<li>${esc(formatQuantity(it.quantity))} ${esc(resources.getString(it.measurementUnit.labelRes))} ${esc(it.name)}</li>"
         }
         buildString {
-            append("<h2>${esc(s.title.ifBlank { context.getString(R.string.stage_unnamed) })}$dur</h2>")
+            append("<h2>${esc(s.title.ifBlank { resources.getString(R.string.stage_unnamed) })}$dur</h2>")
             if (stIngredients.isNotEmpty()) append("<ul>$stIngredients</ul>")
             if (s.steps.isNotBlank()) append("<div>${stepsToHtml(s.steps)}</div>")
         }
@@ -536,12 +545,12 @@ private fun buildRecipeHtml(context: Context, detail: RecipeDetail): String {
             ul { margin: 0; padding-left: 20px; }
             li { margin: 3px 0; }
         </style></head><body>
-        <h1>${esc(r.title.ifBlank { context.getString(R.string.recipe_unnamed) })}</h1>
+        <h1>${esc(r.title.ifBlank { resources.getString(R.string.recipe_unnamed) })}</h1>
         <p class="meta">$meta</p>
         ${r.sourceUrl?.takeIf { it.isNotBlank() }?.let { "<p class=\"meta\"><a href=\"${esc(it)}\">${esc(it)}</a></p>" } ?: ""}
-        <h2>${context.getString(R.string.section_ingredients)}</h2>
+        <h2>${resources.getString(R.string.section_ingredients)}</h2>
         <ul>$ingredients</ul>
-        <h2>${context.getString(R.string.tab_preparation)}</h2>
+        <h2>${resources.getString(R.string.tab_preparation)}</h2>
         <div>$stepsHtml</div>
         $stagesHtml
         </body></html>
@@ -612,9 +621,14 @@ private fun PreparationTab(
         if (hasRecipeSteps) {
             // Zubereitung als formatierten Rich-Text rendern (HTML bzw. Klartext);
             // Mengen-Platzhalter vorher auf die gewählten Portionen auflösen.
+            val resources = LocalResources.current
             val richState = rememberRichTextState()
             LaunchedEffect(steps, portions, allIngredients) {
-                richState.loadSteps(substituteAmounts(steps, allIngredients, base, portions))
+                richState.loadSteps(
+                    substituteAmounts(steps, allIngredients, base, portions) {
+                        resources.getString(it.labelRes)
+                    },
+                )
             }
             RichText(state = richState)
         }
@@ -654,9 +668,14 @@ private fun StageSteps(
             )
         }
         if (stage.steps.isNotBlank()) {
+            val resources = LocalResources.current
             val rich = rememberRichTextState()
             LaunchedEffect(stage.steps, portions, allIngredients) {
-                rich.loadSteps(substituteAmounts(stage.steps, allIngredients, base, portions))
+                rich.loadSteps(
+                    substituteAmounts(stage.steps, allIngredients, base, portions) {
+                        resources.getString(it.labelRes)
+                    },
+                )
             }
             RichText(state = rich)
         }

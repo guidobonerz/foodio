@@ -15,13 +15,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import de.drazil.foodio.R
 import de.drazil.foodio.ui.settings.AboutDialog
+import de.drazil.foodio.ui.settings.LanguageDialog
 import de.drazil.foodio.ui.settings.SettingsSheet
 
 /**
  * Drei-Punkte-Überlaufmenü oben rechts in der Top-Bar der Hauptscreens –
  * der einzige Weg in das Einstellungs-Modul. Der Eintrag „Einstellungen"
  * öffnet das [SettingsSheet] als Popup über dem aktuellen Screen (kein
- * Navigationsziel); darunter öffnet „Über Foodio" den [AboutDialog] (Logo,
+ * Navigationsziel); darunter wählt „Sprache" die App-Sprache im
+ * [LanguageDialog], und „Über Foodio" öffnet den [AboutDialog] (Logo,
  * Version, Update-Prüfung). Als **letzte** Aktion in
  * `FoodioScaffold(actions = …)` einhängen, damit es ganz rechts sitzt.
  */
@@ -29,6 +31,7 @@ import de.drazil.foodio.ui.settings.SettingsSheet
 fun SettingsMenuAction() {
     var expanded by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
+    var showLanguage by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
 
     // Box als Anker: das Menü klappt direkt unter dem Icon auf.
@@ -51,6 +54,16 @@ fun SettingsMenuAction() {
                 },
             )
             DropdownMenuItem(
+                text = { Text(stringResource(R.string.settings_language)) },
+                leadingIcon = {
+                    Icon(painterResource(R.drawable.ic_language), contentDescription = null)
+                },
+                onClick = {
+                    expanded = false
+                    showLanguage = true
+                },
+            )
+            DropdownMenuItem(
                 text = { Text(stringResource(R.string.settings_about)) },
                 leadingIcon = {
                     Icon(painterResource(R.drawable.ic_info), contentDescription = null)
@@ -65,6 +78,10 @@ fun SettingsMenuAction() {
 
     if (showSettings) {
         SettingsSheet(onDismiss = { showSettings = false })
+    }
+
+    if (showLanguage) {
+        LanguageDialog(onDismiss = { showLanguage = false })
     }
 
     if (showAbout) {

@@ -1,6 +1,7 @@
 package de.drazil.foodio.ui.recipe
 
 import com.mohamedrejeb.ksoup.entities.KsoupEntities
+import de.drazil.foodio.data.model.MeasurementUnit
 import de.drazil.foodio.data.model.RecipeIngredient
 import de.drazil.foodio.ui.common.formatQuantity
 
@@ -37,6 +38,9 @@ fun substituteAmounts(
     ingredients: List<RecipeIngredient>,
     base: Int,
     portions: Int,
+    // Löst den lokalisierten Anzeigenamen einer Einheit auf – die Funktion
+    // selbst ist bewusst Context-frei (reine String-Verarbeitung).
+    unitLabel: (MeasurementUnit) -> String,
 ): String {
     if (steps.isEmpty()) return steps
     val isHtml = steps.contains('<') && steps.contains('>')
@@ -65,7 +69,7 @@ fun substituteAmounts(
         val amount = buildString {
             append(formatQuantity(scaled.quantity))
             append(' ')
-            append(scaled.measurementUnit.label)
+            append(unitLabel(scaled.measurementUnit))
             append(' ')
             append(ingredient.name.trim())
         }

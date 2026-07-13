@@ -9,6 +9,12 @@ Die App ist **lokal-zuerst** (local-first): Alle Daten liegen auf dem Gerät,
 es ist kein Konto und keine Internetverbindung nötig. Der Nutzer kann seine
 Daten als Backup sichern und wieder importieren.
 
+Die App ist **zweisprachig** (Deutsch/Englisch): Beim Start folgt sie der
+Systemsprache; über den Menüeintrag „Sprache" (Überlaufmenü, zwischen
+„Einstellungen" und „Über Foodio") lässt sich die Sprache per Dialog fest
+wählen. Umgesetzt über per-App-Locales (`LocaleManager`), die Wahl persistiert
+das System selbst.
+
 Umgesetzt sind inzwischen das **Waren-Modul** (Einkaufsliste und Vorrat unter
 einem Dach, getrennt über Tabs), das **Rezepte-Modul**, das **Kochportal**
 (Rezeptsuche in externen Portalen) und ein app-weiter **Barcode-Scan**.

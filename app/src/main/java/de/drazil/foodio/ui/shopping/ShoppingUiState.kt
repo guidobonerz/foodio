@@ -1,46 +1,47 @@
 package de.drazil.foodio.ui.shopping
 
+import de.drazil.foodio.data.model.IngredientCondition
 import de.drazil.foodio.data.model.MeasurementUnit
 import de.drazil.foodio.data.model.Shop
 import de.drazil.foodio.data.model.ShoppingItem
-import de.drazil.foodio.ui.common.formatQuantity
 
 /**
  * Unveränderliche, anzeigefertige Zeile der Einkaufsliste. Bewusst kein
  * ObjectBox-Entity in der UI: alle `val`-Felder machen die Klasse für Compose
  * stabil (Zeilen werden bei unveränderten Daten übersprungen), und die
  * ToOne-Auflösung des Shops passiert einmal im ViewModel statt bei jeder
- * Recomposition auf dem Main-Thread.
+ * Recomposition auf dem Main-Thread. Einheiten/Zustände bleiben hier Enums –
+ * ihre lokalisierten Labels löst erst die UI auf, damit ein Sprachwechsel
+ * keine veralteten Texte im ViewModel zurücklässt.
  */
 data class ShoppingRowUi(
     val id: Long,
     val name: String,
     val isDone: Boolean,
-    /** Fertiger Untertitel-Anfang: Menge und Einheit (z. B. „1 Flasche"). */
-    val quantityLabel: String,
+    /** Menge in [unit] (z. B. 1 Flasche). */
+    val quantity: Double,
+    val unit: MeasurementUnit,
     /** Inhalt eines Gebindes (z. B. 0,75), null wenn keiner hinterlegt ist. */
     val contentQuantity: Double?,
     /** Maßeinheit des Gebinde-Inhalts, null ohne Inhalt. */
     val contentUnit: MeasurementUnit?,
-    /** Zustände, fertig formatiert (z. B. „frisch, gehackt"), null ohne Zustände. */
-    val conditionsLabel: String?,
+    /** Zustände (z. B. frisch, gehackt), leer ohne Zustände. */
+    val conditions: List<IngredientCondition>,
     val shopName: String?,
 )
 
 /** Wandelt ein Entity in die anzeigefertige Zeile um (läuft off-main). */
-fun ShoppingItem.toRowUi(): ShoppingRowUi {
-    val conditions = conditionList
-    return ShoppingRowUi(
-        id = id,
-        name = name,
-        isDone = isDone,
-        quantityLabel = "${formatQuantity(quantity)} ${measurementUnit.label}",
-        contentQuantity = contentQuantity,
-        contentUnit = contentMeasurementUnit,
-        conditionsLabel = conditions.takeIf { it.isNotEmpty() }?.joinToString(", ") { it.label },
-        shopName = shopTarget?.name,
-    )
-}
+fun ShoppingItem.toRowUi(): ShoppingRowUi = ShoppingRowUi(
+    id = id,
+    name = name,
+    isDone = isDone,
+    quantity = quantity,
+    unit = measurementUnit,
+    contentQuantity = contentQuantity,
+    contentUnit = contentMeasurementUnit,
+    conditions = conditionList,
+    shopName = shopTarget?.name,
+)
 
 /**
  * Abschnitt der Einkaufsliste: alle offenen Artikel eines Shops (analog zu den

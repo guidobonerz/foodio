@@ -195,7 +195,7 @@ private fun PreviewContent(recipe: RemoteRecipe) {
 @Composable
 private fun IngredientLine(ing: de.drazil.foodio.data.model.RecipeIngredient) {
     Text(
-        text = "${formatQuantity(ing.quantity)} ${ing.measurementUnit.label}  ${ing.name}",
+        text = "${formatQuantity(ing.quantity)} ${stringResource(ing.measurementUnit.labelRes)}  ${ing.name}",
         style = MaterialTheme.typography.bodyLarge,
         modifier = Modifier.padding(vertical = Dimens.TinyGap),
     )

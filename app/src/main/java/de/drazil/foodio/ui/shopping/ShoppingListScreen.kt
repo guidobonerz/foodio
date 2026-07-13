@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
@@ -197,16 +198,20 @@ private fun ShoppingRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // Gebinde-Inhalt und Zustände anhängen (analog zur Vorrat-Zeile,
                 // z. B. „1 Flasche à 0,75 Liter  ·  frisch").
+                val resources = LocalResources.current
                 val content = item.contentQuantity?.let { cq ->
                     " " + stringResource(
                         R.string.content_per_unit_label,
                         formatQuantity(cq),
-                        (item.contentUnit ?: MeasurementUnit.LITER).label,
+                        stringResource((item.contentUnit ?: MeasurementUnit.LITER).labelRes),
                     )
                 }.orEmpty()
-                val suffix = item.conditionsLabel?.let { "  ·  $it" }.orEmpty()
+                val suffix = item.conditions.takeIf { it.isNotEmpty() }
+                    ?.joinToString(", ") { resources.getString(it.labelRes) }
+                    ?.let { "  ·  $it" }
+                    .orEmpty()
                 Text(
-                    text = "${item.quantityLabel}$content$suffix",
+                    text = "${formatQuantity(item.quantity)} ${stringResource(item.unit.labelRes)}$content$suffix",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

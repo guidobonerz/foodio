@@ -32,9 +32,9 @@ data class PantryRestockPrompt(
     val contentUnit: String?,
     val shopId: Long?,
 ) {
-    /** Anzeigename der Einheit für den Dialogtext. */
-    val unitLabel: String
-        get() = MeasurementUnit.fromName(unitName).label
+    /** Einheit für den Dialogtext – das lokalisierte Label löst die UI auf. */
+    val measurementUnit: MeasurementUnit
+        get() = MeasurementUnit.fromName(unitName)
 }
 
 /**

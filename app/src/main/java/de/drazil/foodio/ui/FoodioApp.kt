@@ -51,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -153,6 +154,7 @@ fun FoodioApp() {
     val currentRoute = backStackEntry?.destination?.route
 
     val context = LocalContext.current
+    val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     val snackbar = rememberSnackbarHostState()
     val scanViewModel: ScanViewModel = viewModel(factory = ScanViewModel.Factory)
@@ -167,18 +169,18 @@ fun FoodioApp() {
         scope.launch {
             // Nebenläufig anzeigen und nach der Antwort wieder ausblenden –
             // showSnackbar würde sonst die Suche um die Anzeigedauer verzögern.
-            val progress = launch { snackbar.showSnackbar(context.getString(R.string.barcode_looking_up)) }
+            val progress = launch { snackbar.showSnackbar(resources.getString(R.string.barcode_looking_up)) }
             runCatching { scanViewModel.lookupBarcode(code) }
                 .also { progress.cancel() }
                 .fold(
                     onSuccess = { product ->
                         if (product == null) {
-                            snackbar.showSnackbar(context.getString(R.string.barcode_not_found))
+                            snackbar.showSnackbar(resources.getString(R.string.barcode_not_found))
                         } else {
                             pendingProduct = product
                         }
                     },
-                    onFailure = { snackbar.showSnackbar(context.getString(R.string.barcode_lookup_error)) },
+                    onFailure = { snackbar.showSnackbar(resources.getString(R.string.barcode_lookup_error)) },
                 )
         }
     }
@@ -222,7 +224,7 @@ fun FoodioApp() {
 
     LaunchedEffect(Unit) {
         restockViewModel.addedToShoppingList.collect { name ->
-            snackbar.showSnackbar(context.getString(R.string.pantry_zero_added, name))
+            snackbar.showSnackbar(resources.getString(R.string.pantry_zero_added, name))
         }
     }
 
@@ -236,7 +238,7 @@ fun FoodioApp() {
                         R.string.pantry_zero_dialog_message,
                         prompt.name,
                         formatQuantity(prompt.quantity),
-                        prompt.unitLabel,
+                        stringResource(prompt.measurementUnit.labelRes),
                     ),
                 )
             },
@@ -260,14 +262,14 @@ fun FoodioApp() {
                 scanViewModel.addToShoppingList(product)
                 pendingProduct = null
                 scope.launch {
-                    snackbar.showSnackbar(context.getString(R.string.scan_added_to_shopping, product.displayName))
+                    snackbar.showSnackbar(resources.getString(R.string.scan_added_to_shopping, product.displayName))
                 }
             },
             onAddToPantry = {
                 scanViewModel.addToPantry(product)
                 pendingProduct = null
                 scope.launch {
-                    snackbar.showSnackbar(context.getString(R.string.scan_added_to_pantry, product.displayName))
+                    snackbar.showSnackbar(resources.getString(R.string.scan_added_to_pantry, product.displayName))
                 }
             },
             onDismiss = { pendingProduct = null },
