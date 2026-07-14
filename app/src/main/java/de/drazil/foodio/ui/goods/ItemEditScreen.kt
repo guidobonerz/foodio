@@ -27,7 +27,7 @@ import de.drazil.foodio.data.model.Shop
 import de.drazil.foodio.ui.common.formatQuantity
 import de.drazil.foodio.ui.components.AutocompleteField
 import de.drazil.foodio.ui.components.ConditionSelector
-import de.drazil.foodio.ui.components.DeleteConfirmDialog
+import de.drazil.foodio.ui.components.DeleteConfirmSheet
 import de.drazil.foodio.ui.components.deleteConfirmMessage
 import de.drazil.foodio.ui.components.FoodioDropdownField
 import de.drazil.foodio.ui.components.FoodioNumberField
@@ -249,7 +249,7 @@ fun ItemEditScreen(
         }
     }
 
-    DeleteConfirmDialog(
+    DeleteConfirmSheet(
         pending = pendingShopDelete,
         message = { deleteConfirmMessage(it.name) },
         onConfirm = { shop ->

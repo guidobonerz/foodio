@@ -8,12 +8,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -22,10 +20,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -40,8 +38,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -68,7 +68,6 @@ import de.drazil.foodio.ui.components.FoodioScaffold
 import de.drazil.foodio.ui.components.FoodioTextField
 import de.drazil.foodio.ui.components.SettingsMenuAction
 import de.drazil.foodio.ui.theme.BrandBlue
-import de.drazil.foodio.ui.theme.BrandOrange
 import de.drazil.foodio.ui.theme.Dimens
 
 /** Kochportal: Rezepte über mehrere Portale suchen, filtern und zur Vorschau öffnen. */
@@ -100,15 +99,23 @@ fun PortalSearchScreen(
 
     FoodioScaffold(
         title = stringResource(R.string.portal_title),
-        actions = { SettingsMenuAction() },
+        actions = {
+            // Aktive Filter werden über die Brand-Färbung des Icons signalisiert.
+            IconButton(onClick = { showFilters = true }) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_tune),
+                    contentDescription = stringResource(R.string.portal_action_filter),
+                    tint = if (state.filtersActive) BrandBlue else LocalContentColor.current,
+                )
+            }
+            SettingsMenuAction()
+        },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             SearchBar(
                 query = state.query,
                 onQueryChange = viewModel::onQueryChange,
                 onSearch = viewModel::search,
-                filtersActive = state.filtersActive,
-                onOpenFilters = { showFilters = true },
             )
 
             when {
@@ -151,53 +158,25 @@ fun PortalSearchScreen(
     }
 }
 
+/** Suchfeld; die Suche startet über die Suchen-Taste der Tastatur. */
 @Composable
 private fun SearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
     onSearch: () -> Unit,
-    filtersActive: Boolean,
-    onOpenFilters: () -> Unit,
 ) {
-    Row(
+    val focusManager = LocalFocusManager.current
+    FoodioTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        label = stringResource(R.string.portal_search_hint),
+        imeAction = ImeAction.Search,
+        onImeAction = {
+            focusManager.clearFocus()
+            onSearch()
+        },
         modifier = Modifier.fillMaxWidth().padding(Dimens.ScreenPadding),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        FoodioTextField(
-            value = query,
-            onValueChange = onQueryChange,
-            label = stringResource(R.string.portal_search_hint),
-            modifier = Modifier.weight(1f),
-        )
-        Spacer(Modifier.width(Dimens.SmallGap))
-        // Aktive Filter werden über die Brand-Färbung des Buttons signalisiert.
-        FilledIconButton(
-            onClick = onOpenFilters,
-            colors = if (filtersActive) {
-                IconButtonDefaults.filledIconButtonColors(
-                    containerColor = BrandBlue,
-                    contentColor = BrandOrange,
-                )
-            } else {
-                IconButtonDefaults.filledIconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            },
-        ) {
-            Icon(painterResource(R.drawable.ic_tune), stringResource(R.string.portal_action_filter))
-        }
-        Spacer(Modifier.width(Dimens.SmallGap))
-        FilledIconButton(
-            onClick = onSearch,
-            colors = IconButtonDefaults.filledIconButtonColors(
-                containerColor = BrandBlue,
-                contentColor = BrandOrange,
-            ),
-        ) {
-            Icon(painterResource(R.drawable.ic_search), stringResource(R.string.portal_action_search))
-        }
-    }
+    )
 }
 
 /**

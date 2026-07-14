@@ -49,7 +49,7 @@ import de.drazil.foodio.ui.common.formatQuantity
 import de.drazil.foodio.ui.components.loadSteps
 import de.drazil.foodio.ui.components.ActionsSheet
 import de.drazil.foodio.ui.components.SheetAction
-import de.drazil.foodio.ui.components.DeleteConfirmDialog
+import de.drazil.foodio.ui.components.DeleteConfirmSheet
 import de.drazil.foodio.ui.components.deleteConfirmMessage
 import de.drazil.foodio.ui.components.FoodioFab
 import de.drazil.foodio.ui.components.FoodioNumberField
@@ -180,7 +180,7 @@ fun RecipeDetailScreen(
         }
     }
 
-    DeleteConfirmDialog(
+    DeleteConfirmSheet(
         pending = pendingIngredient,
         message = { (stageId, index) ->
             val name = ingredientNameAt(detail, stageId, index).ifBlank { stringResource(R.string.field_ingredient_name) }
@@ -193,7 +193,7 @@ fun RecipeDetailScreen(
         onDismiss = { pendingIngredient = null },
     )
 
-    DeleteConfirmDialog(
+    DeleteConfirmSheet(
         pending = pendingStage,
         message = { stageId ->
             val title = detail?.stages?.firstOrNull { it.stage.id == stageId }?.stage?.title

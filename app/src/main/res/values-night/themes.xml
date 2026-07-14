@@ -3,8 +3,8 @@
     <!-- Dunkelmodus wird von Theme.Material3.*.DayNight automatisch gewählt;
          dieser Eintrag hält das Theme im values-night-Bucket konsistent. -->
     <style name="Theme.Foodio" parent="Theme.Material3.DynamicColors.DayNight.NoActionBar">
-        <!-- Splash bewusst identisch zum Hellmodus: das Logo selbst ist cremefarben. -->
-        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/foodio_splash_logo</item>
+        <!-- Splash unsichtbar wie im Hellmodus; colorBackground ist hier dunkel. -->
+        <item name="android:windowSplashScreenBackground">?android:colorBackground</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
     </style>
 </resources>

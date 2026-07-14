@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -20,11 +21,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,7 +52,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import de.drazil.foodio.R
 import de.drazil.foodio.ui.components.ActionsSheet
-import de.drazil.foodio.ui.components.DeleteConfirmDialog
+import de.drazil.foodio.ui.components.DeleteConfirmSheet
 import de.drazil.foodio.ui.components.SheetAction
 import de.drazil.foodio.ui.components.deleteConfirmMessage
 import de.drazil.foodio.ui.components.EmptyState
@@ -72,6 +74,7 @@ import kotlinx.coroutines.launch
 fun RecipeListScreen(
     onAddRecipe: () -> Unit,
     onOpenRecipe: (Long) -> Unit,
+    onEditRecipe: (Long) -> Unit,
     onScanQr: () -> Unit,
     scannedQr: String?,
     onScannedQrConsumed: () -> Unit,
@@ -182,7 +185,7 @@ fun RecipeListScreen(
         }
     }
 
-    DeleteConfirmDialog(
+    DeleteConfirmSheet(
         pending = pendingDelete,
         message = { deleteConfirmMessage(it.title.ifBlank { stringResource(R.string.recipe_unnamed) }) },
         onConfirm = { viewModel.deleteRecipe(it.id); pendingDelete = null },
@@ -195,6 +198,7 @@ fun RecipeListScreen(
         RecipeActionsSheet(
             recipe = recipe,
             onDismiss = { actionsRecipe = null },
+            onEdit = { onEditRecipe(recipe.id); actionsRecipe = null },
             onDuplicate = {
                 viewModel.duplicateRecipe(context, recipe.id, copySuffix)
                 scope.launch { snackbar.showSnackbar(duplicatedMsg) }
@@ -207,11 +211,11 @@ fun RecipeListScreen(
     }
 
     qrRecipe?.let { recipe ->
-        RecipeQrDialog(recipe = recipe, viewModel = viewModel, onDismiss = { qrRecipe = null })
+        RecipeQrSheet(recipe = recipe, viewModel = viewModel, onDismiss = { qrRecipe = null })
     }
 
     ratingRecipe?.let { recipe ->
-        RatingDialog(
+        RatingSheet(
             recipe = recipe,
             onRate = { stars -> viewModel.setRating(recipe.id, stars) },
             onDismiss = { ratingRecipe = null },
@@ -220,21 +224,30 @@ fun RecipeListScreen(
 }
 
 /**
- * Dialog zur lokalen Bewertung eines Rezepts: fünf antippbare Sterne,
- * optional „Bewertung entfernen". Jeder Stern-Tipp speichert sofort, der
- * Dialog bleibt aber offen (Korrektur möglich) und wird erst über den
- * Schließen-Button beendet. Die Bewertung ist rein lokal und wird beim
- * Portal-Import bewusst nicht vorbelegt.
+ * Bottom-Sheet zur lokalen Bewertung eines Rezepts: fünf antippbare Sterne,
+ * optional „Bewertung entfernen". Jeder Stern-Tipp speichert sofort, das
+ * Sheet bleibt aber offen (Korrektur möglich) und wird über den
+ * Schließen-Button oder Wischen beendet. Die Bewertung ist rein lokal und
+ * wird beim Portal-Import bewusst nicht vorbelegt.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RatingDialog(recipe: RecipeRowUi, onRate: (Int) -> Unit, onDismiss: () -> Unit) {
+private fun RatingSheet(recipe: RecipeRowUi, onRate: (Int) -> Unit, onDismiss: () -> Unit) {
     // Lokale Kopie der Bewertung, damit die Sterne sofort reagieren – das
     // übergebene [recipe] ist ein Schnappschuss und ändert sich nicht mit.
     var current by remember(recipe.id) { mutableStateOf(recipe.rating) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(recipe.title.ifBlank { stringResource(R.string.recipe_unnamed) }) },
-        text = {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.ScreenPadding)
+                .padding(bottom = Dimens.SectionGap),
+        ) {
+            Text(
+                text = recipe.title.ifBlank { stringResource(R.string.recipe_unnamed) },
+                style = MaterialTheme.typography.titleLarge,
+            )
+            Spacer(Modifier.height(Dimens.SmallGap))
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = stringResource(R.string.rating_dialog_title),
@@ -264,11 +277,11 @@ private fun RatingDialog(recipe: RecipeRowUi, onRate: (Int) -> Unit, onDismiss: 
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
-        },
-    )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
+            }
+        }
+    }
 }
 
 /** Zustände der QR-Erzeugung (laden / fertig / zu groß). */
@@ -278,19 +291,27 @@ private sealed interface QrState {
     data object TooLarge : QrState
 }
 
-/** Zeigt den QR-Code eines Rezepts (kompaktes JSON) zum Übertragen auf ein anderes Gerät. */
+/** Bottom-Sheet mit dem QR-Code eines Rezepts (kompaktes JSON) zum Übertragen auf ein anderes Gerät. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RecipeQrDialog(recipe: RecipeRowUi, viewModel: RecipeViewModel, onDismiss: () -> Unit) {
+private fun RecipeQrSheet(recipe: RecipeRowUi, viewModel: RecipeViewModel, onDismiss: () -> Unit) {
     val qr by produceState<QrState>(initialValue = QrState.Loading, recipe.id) {
         val json = viewModel.exportRecipeJson(recipe.id, 0L)
         val bitmap = json?.let { QrCodes.encode(it) }
         value = if (bitmap != null) QrState.Ready(bitmap) else QrState.TooLarge
     }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
-        title = { Text(recipe.title.ifBlank { stringResource(R.string.recipe_unnamed) }) },
-        text = {
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.ScreenPadding)
+                .padding(bottom = Dimens.SectionGap),
+        ) {
+            Text(
+                text = recipe.title.ifBlank { stringResource(R.string.recipe_unnamed) },
+                style = MaterialTheme.typography.titleLarge,
+            )
+            Spacer(Modifier.height(Dimens.SmallGap))
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -317,8 +338,11 @@ private fun RecipeQrDialog(recipe: RecipeRowUi, viewModel: RecipeViewModel, onDi
                     )
                 }
             }
-        },
-    )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
+            }
+        }
+    }
 }
 
 @Composable
@@ -363,12 +387,13 @@ private fun RecipeRow(
 
 /**
  * Modal-Bottom-Sheet mit den Aktionen eines Rezepts (vorher einzelne Icons in
- * der Listenzeile): Duplizieren, Bewerten, QR-Übertragung, Löschen.
+ * der Listenzeile): Bearbeiten, Duplizieren, Bewerten, QR-Übertragung, Löschen.
  */
 @Composable
 private fun RecipeActionsSheet(
     recipe: RecipeRowUi,
     onDismiss: () -> Unit,
+    onEdit: () -> Unit,
     onDuplicate: () -> Unit,
     onRate: () -> Unit,
     onShowQr: () -> Unit,
@@ -378,6 +403,12 @@ private fun RecipeActionsSheet(
         title = recipe.title.ifBlank { stringResource(R.string.recipe_unnamed) },
         onDismiss = onDismiss,
     ) {
+        SheetAction(
+            icon = painterResource(R.drawable.ic_edit),
+            label = stringResource(R.string.action_edit),
+            tint = BrandBlue,
+            onClick = onEdit,
+        )
         SheetAction(
             icon = painterResource(R.drawable.ic_content_copy),
             label = stringResource(R.string.action_duplicate),

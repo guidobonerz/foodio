@@ -4,10 +4,10 @@
          Material You (dynamische Farben ab Android 12+) und den automatischen
          Hell-/Dunkel-Wechsel – wie zuvor in FoodioTheme (Compose). -->
     <style name="Theme.Foodio" parent="Theme.Material3.DynamicColors.DayNight.NoActionBar">
-        <!-- System-Splash (Android 12+): Foodio-Logo statt des Launcher-Icons.
-             Das Logo sitzt im inneren Drittel des Bildes, damit die runde
-             Splash-Maske (192dp von 288dp) nichts abschneidet. -->
-        <item name="android:windowSplashScreenBackground">@color/splash_background</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/foodio_splash_logo</item>
+        <!-- System-Splash (Android 12+) lässt sich nicht abschalten, nur
+             unsichtbar machen: transparentes Icon und Fensterhintergrund
+             statt Logo und Cremeton. -->
+        <item name="android:windowSplashScreenBackground">?android:colorBackground</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
     </style>
 </resources>

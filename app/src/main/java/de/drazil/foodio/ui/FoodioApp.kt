@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
@@ -39,7 +38,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -72,6 +70,7 @@ import de.drazil.foodio.R
 import de.drazil.foodio.data.remote.ScannedProduct
 import de.drazil.foodio.data.remote.UpdateCheckState
 import de.drazil.foodio.ui.common.formatQuantity
+import de.drazil.foodio.ui.components.ConfirmSheet
 import de.drazil.foodio.ui.components.ScannedProductSheet
 import de.drazil.foodio.ui.components.rememberSnackbarHostState
 import de.drazil.foodio.ui.goods.GoodsScreen
@@ -196,24 +195,18 @@ fun FoodioApp() {
 
     val availableUpdate = updateState as? UpdateCheckState.UpdateAvailable
     if (availableUpdate != null && !updatePromptDismissed) {
-        AlertDialog(
-            onDismissRequest = { updatePromptDismissed = true },
-            title = { Text(stringResource(R.string.update_dialog_title)) },
-            text = { Text(stringResource(R.string.about_update_available, availableUpdate.version)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    updatePromptDismissed = true
-                    context.startActivity(Intent(Intent.ACTION_VIEW, availableUpdate.url.toUri()))
-                }) {
-                    Text(stringResource(R.string.about_update_download))
-                }
+        ConfirmSheet(
+            title = stringResource(R.string.update_dialog_title),
+            onDismiss = { updatePromptDismissed = true },
+            confirmLabel = stringResource(R.string.about_update_download),
+            onConfirm = {
+                updatePromptDismissed = true
+                context.startActivity(Intent(Intent.ACTION_VIEW, availableUpdate.url.toUri()))
             },
-            dismissButton = {
-                TextButton(onClick = { updatePromptDismissed = true }) {
-                    Text(stringResource(R.string.update_later))
-                }
-            },
-        )
+            dismissLabel = stringResource(R.string.update_later),
+        ) {
+            Text(stringResource(R.string.about_update_available, availableUpdate.version))
+        }
     }
 
     // App-weite Reaktion auf leer gewordene Vorrat-Einträge (siehe
@@ -229,30 +222,21 @@ fun FoodioApp() {
     }
 
     restockPrompt?.let { prompt ->
-        AlertDialog(
-            onDismissRequest = { restockViewModel.dismiss() },
-            title = { Text(stringResource(R.string.pantry_zero_dialog_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.pantry_zero_dialog_message,
-                        prompt.name,
-                        formatQuantity(prompt.quantity),
-                        stringResource(prompt.measurementUnit.labelRes),
-                    ),
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { restockViewModel.confirm() }) {
-                    Text(stringResource(R.string.action_transfer_to_list))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { restockViewModel.dismiss() }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
-        )
+        ConfirmSheet(
+            title = stringResource(R.string.pantry_zero_dialog_title),
+            onDismiss = { restockViewModel.dismiss() },
+            confirmLabel = stringResource(R.string.action_transfer_to_list),
+            onConfirm = { restockViewModel.confirm() },
+        ) {
+            Text(
+                stringResource(
+                    R.string.pantry_zero_dialog_message,
+                    prompt.name,
+                    formatQuantity(prompt.quantity),
+                    stringResource(prompt.measurementUnit.labelRes),
+                ),
+            )
+        }
     }
 
     pendingProduct?.let { product ->
@@ -335,6 +319,7 @@ fun FoodioApp() {
             RecipeListScreen(
                 onAddRecipe = { navController.navigate(Dest.recipeEdit(0L)) },
                 onOpenRecipe = { id -> navController.navigate(Dest.recipeDetail(id)) },
+                onEditRecipe = { id -> navController.navigate(Dest.recipeEdit(id)) },
                 onScanQr = { navController.navigate(Dest.SCAN_QR) },
                 scannedQr = scannedQr,
                 onScannedQrConsumed = { entry.savedStateHandle["scanned_qr"] = null },

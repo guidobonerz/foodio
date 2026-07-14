@@ -33,7 +33,7 @@ import de.drazil.foodio.data.model.MeasurementUnit
 import de.drazil.foodio.data.model.PantryItem
 import de.drazil.foodio.ui.common.formatQuantity
 import de.drazil.foodio.ui.components.ActionsSheet
-import de.drazil.foodio.ui.components.DeleteConfirmDialog
+import de.drazil.foodio.ui.components.DeleteConfirmSheet
 import de.drazil.foodio.ui.components.deleteConfirmMessage
 import de.drazil.foodio.ui.components.EmptyState
 import de.drazil.foodio.ui.components.RowIconButton
@@ -84,7 +84,7 @@ fun PantryTab(
         }
     }
 
-    DeleteConfirmDialog(
+    DeleteConfirmSheet(
         pending = pendingDelete,
         message = { deleteConfirmMessage(it.name.ifBlank { stringResource(R.string.item_unnamed) }) },
         onConfirm = { viewModel.delete(it.id); pendingDelete = null },

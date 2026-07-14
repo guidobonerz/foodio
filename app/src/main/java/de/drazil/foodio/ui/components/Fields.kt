@@ -7,6 +7,7 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -30,6 +31,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -108,7 +110,9 @@ private fun FieldLabel(text: String, floated: Boolean) {
 
 /**
  * Einzeiliges/mehrzeiliges Textfeld. Enthält es Text, erscheint rechts ein
- * Kreuz zum Leeren; ein eigenes [trailingIcon] hat Vorrang.
+ * Kreuz zum Leeren; ein eigenes [trailingIcon] hat Vorrang. Über [imeAction]
+ * und [onImeAction] lässt sich die Bestätigen-Taste der Tastatur belegen
+ * (z. B. „Suchen").
  */
 @Composable
 fun FoodioTextField(
@@ -117,6 +121,8 @@ fun FoodioTextField(
     label: String,
     modifier: Modifier = Modifier,
     keyboardType: KeyboardType = KeyboardType.Text,
+    imeAction: ImeAction = ImeAction.Default,
+    onImeAction: (() -> Unit)? = null,
     singleLine: Boolean = true,
     minLines: Int = 1,
     isError: Boolean = false,
@@ -140,7 +146,11 @@ fun FoodioTextField(
             null
         },
         textStyle = FieldTextStyle,
-        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = keyboardType),
+        keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+            keyboardType = keyboardType,
+            imeAction = imeAction,
+        ),
+        keyboardActions = if (onImeAction != null) KeyboardActions { onImeAction() } else KeyboardActions.Default,
         colors = foodioFieldColors(),
         interactionSource = interactionSource,
     )
