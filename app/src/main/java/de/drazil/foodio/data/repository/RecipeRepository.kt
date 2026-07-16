@@ -1,6 +1,7 @@
 package de.drazil.foodio.data.repository
 
 import android.content.Context
+import de.drazil.foodio.data.model.PantryItem
 import de.drazil.foodio.data.model.Recipe
 import de.drazil.foodio.data.model.RecipeIngredient
 import de.drazil.foodio.data.model.RecipeIngredient_
@@ -25,6 +26,7 @@ class RecipeRepository(private val store: BoxStore) {
     private val ingredientBox: Box<RecipeIngredient> = store.boxFor()
     private val stageBox: Box<RecipeStage> = store.boxFor()
     private val shoppingItemBox: Box<ShoppingItem> = store.boxFor()
+    private val pantryItemBox: Box<PantryItem> = store.boxFor()
 
     // --- Lesen ---------------------------------------------------------------
 
@@ -246,11 +248,23 @@ class RecipeRepository(private val store: BoxStore) {
     /**
      * Übernimmt die ausgewählten Zutaten als neue Artikel auf die Einkaufsliste.
      * Die Auswahl (was bereits zu Hause vorhanden ist) trifft die UI vorab.
+     * Der bevorzugte Shop kommt aus dem Vorrat: Hat ein Eintrag gleichen Namens
+     * dort einen Shop hinterlegt, wird er übernommen – so bleibt die
+     * Einkaufsliste nach Shops gruppiert.
      */
     fun addToShoppingList(ingredients: List<RecipeIngredient>) {
-        val items = ingredients.map {
-            ShoppingItem(name = it.name, quantity = it.quantity, unit = it.unit, conditions = it.conditions)
+        if (ingredients.isEmpty()) return
+        val pantryShops = pantryItemBox.all
+            .filter { it.shopTarget != null }
+            .associateBy({ it.name.trim().lowercase() }, { it.shopTarget })
+        val items = ingredients.map { ingredient ->
+            ShoppingItem(
+                name = ingredient.name,
+                quantity = ingredient.quantity,
+                unit = ingredient.unit,
+                conditions = ingredient.conditions,
+            ).apply { shopTarget = pantryShops[ingredient.name.trim().lowercase()] }
         }
-        if (items.isNotEmpty()) shoppingItemBox.put(items)
+        shoppingItemBox.put(items)
     }
 }

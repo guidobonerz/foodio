@@ -93,7 +93,10 @@ Vereint Einkaufsliste und Vorrat unter einem Dach, getrennt über zwei Tabs.
   stehen. Gespeichert wird nur der Roh-Token (Teil des Steps-Texts), keine
   Modelländerung nötig.
 - **Zutaten übernehmen:** Zutaten eines Rezepts auf einen Klick in die
-  Einkaufsliste; was laut Vorrat vorhanden ist, ist vorab abgewählt.
+  Einkaufsliste; was laut Vorrat vorhanden ist, ist vorab abgewählt. Hat ein
+  Vorrat-Eintrag gleichen Namens einen Shop hinterlegt, wird er als
+  bevorzugter Shop übernommen – die Artikel landen damit gruppiert in der
+  Einkaufsliste.
 - Export/Import als JSON, Übertragung einzelner Rezepte per QR-Code, Drucken
   als PDF.
 
