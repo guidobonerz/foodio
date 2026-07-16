@@ -11,6 +11,10 @@ lokal-zuerst – alle Daten liegen auf dem Gerät, es braucht weder ein Konto no
 eine Internetverbindung. Nur der Produkt-Lookup beim Barcode-Scan und die Suche
 im Kochportal gehen online.
 
+foodio ist zweisprachig (Deutsch/Englisch): Beim Start folgt die App der
+Systemsprache; über den Menüeintrag *Sprache* lässt sich die Sprache fest
+wählen.
+
 Voraussetzung: Android 16 (API 36) oder neuer.
 
 ## Screenshots
@@ -65,6 +69,8 @@ filtern und in die eigene Sammlung übernehmen.
   foodio geöffnet ist.
 - *Vorrat aufgebraucht*: Reaktion, wenn ein Vorrat-Eintrag auf 0 fällt (nichts
   tun, nachfragen oder automatisch auf die Einkaufsliste).
+- *Sprache*: eigener Menüeintrag – Systemsprache folgen oder fest Deutsch bzw.
+  Englisch wählen; die Wahl bleibt über App-Neustarts erhalten.
 - *Über Foodio*: eigener Menüeintrag mit Logo, installierter Version und
   Update-Prüfung gegen das jüngste GitHub-Release.
 
@@ -82,9 +88,9 @@ neueres Release liegt, und bietet den Download direkt an. Versionsnummer und
 ⇒ Version 2.0.8, versionCode 20008), sodass sich jedes Release über das
 vorherige installieren lässt.
 
-Hinweis für Entwickler: Debug-Builds aus Android Studio sind mit einem anderen
-Schlüssel signiert als die Releases – beim Wechsel zwischen beiden die App
-einmal deinstallieren.
+Hinweis für Entwickler: Debug-Builds haben eine eigene Anwendungs-ID
+(`de.drazil.foodio.debug`) und lassen sich parallel zum installierten Release
+auf demselben Gerät betreiben.
 
 ## Bauen
 
