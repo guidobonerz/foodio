@@ -13,6 +13,12 @@ im Kochportal gehen online.
 
 Voraussetzung: Android 16 (API 36) oder neuer.
 
+## Screenshots
+
+| Vorrat | Aktions-Menü | Rezepte | Rezept-Detail | Kochportal |
+|:--:|:--:|:--:|:--:|:--:|
+| <img src="images/Screenshot_20260716-073330.png" alt="Waren-Modul, Tab Vorrat" width="150"> | <img src="images/Screenshot_20260716-073352.png" alt="Aktions-Menü eines Vorrat-Eintrags" width="150"> | <img src="images/Screenshot_20260716-073417.png" alt="Rezeptliste" width="150"> | <img src="images/Screenshot_20260716-073435.png" alt="Rezept-Detail mit Portionen-Skalierung" width="150"> | <img src="images/Screenshot_20260716-073459.png" alt="Rezeptsuche im Kochportal" width="150"> |
+
 ## Kurzanleitung
 
 Die Bottom-Bar führt zu den drei Modulen; die vierte Zelle ist der Barcode-Scan.

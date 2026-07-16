@@ -1,33 +1,51 @@
-# Gradle
+# --- Gradle ---
 .gradle/
 build/
 !gradle/wrapper/gradle-wrapper.jar
 !**/src/**/build/
 
-# Android Studio / IntelliJ
+# --- Lokale Konfiguration (maschinenspezifisch, nie einchecken) ---
+local.properties
+
+# --- Signierung & Secrets (niemals einchecken) ---
+*.jks
+*.keystore
+keystore.properties
+secrets.properties
+
+# --- Android Studio / IntelliJ ---
 *.iml
 .idea/*
-# Shared run configurations should be version-controlled
+# Geteilte Run-Konfigurationen bleiben versioniert
 !.idea/runConfigurations/
 captures/
-.externalNativeBuild/
-.cxx/
 
-# Android build artifacts
+# --- Android Build-Artefakte ---
 *.apk
 *.aab
 *.ap_
 *.dex
-local.properties
 
-# Logs & crash dumps
+# --- Native Builds ---
+.externalNativeBuild/
+.cxx/
+
+# --- ObjectBox (Modell-Datei versionieren, Backups nicht) ---
+app/objectbox-models/*.json.bak
+
+# --- Kotlin Gradle Plugin ---
+.kotlin/
+
+# --- Logs, Crash-Dumps & Profiling ---
 *.log
 hs_err_pid*
 replay_pid*
+*.hprof
 
-# Kotlin Gradle plugin data
-.kotlin/
+# --- Claude Code (lokale Einstellungen) ---
+.claude/
 
-# OS
+# --- Betriebssystem ---
 .DS_Store
 Thumbs.db
+desktop.ini
