@@ -16,6 +16,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Tab
@@ -48,8 +49,11 @@ import de.drazil.foodio.data.model.RecipeIngredient
 import de.drazil.foodio.ui.common.formatQuantity
 import de.drazil.foodio.ui.components.loadSteps
 import de.drazil.foodio.ui.components.ActionsSheet
+import de.drazil.foodio.ui.components.CookingTimerSheet
 import de.drazil.foodio.ui.components.SheetAction
 import de.drazil.foodio.ui.components.DeleteConfirmSheet
+import de.drazil.foodio.ui.components.rememberCookingTimerState
+import de.drazil.foodio.ui.components.timerFlashColor
 import de.drazil.foodio.ui.components.deleteConfirmMessage
 import de.drazil.foodio.ui.components.FoodioFab
 import de.drazil.foodio.ui.components.FoodioNumberField
@@ -87,6 +91,9 @@ fun RecipeDetailScreen(
     // Löschbestätigungen: Zutat (stageId zu index) bzw. Etappe (stageId).
     var pendingIngredient by remember { mutableStateOf<Pair<Long, Int>?>(null) }
     var pendingStage by remember { mutableStateOf<Long?>(null) }
+    // Kochtimer: Zustand auf Screen-Ebene, damit er das Sheet überlebt.
+    val timer = rememberCookingTimerState()
+    var timerSheetOpen by remember { mutableStateOf(false) }
 
     // Neu laden bei externen Datenänderungen (state.recipes) UND nach im Screen
     // ausgeführten Aktionen wie Etappe/Zutat löschen ([revision]).
@@ -119,6 +126,16 @@ fun RecipeDetailScreen(
         onBack = onBack,
         snackbarHostState = snackbar,
         actions = {
+            IconButton(onClick = { timerSheetOpen = true }) {
+                // Bei abgelaufenem Timer blinkt das Icon rot – sichtbar auch
+                // bei geschlossenem Timer-Sheet.
+                val tint = if (timer.isRinging) {
+                    timerFlashColor(LocalContentColor.current)
+                } else {
+                    LocalContentColor.current
+                }
+                Icon(painterResource(R.drawable.ic_timer), stringResource(R.string.timer_title), tint = tint)
+            }
             if (d != null) {
                 val jobName = d.recipe.title.ifBlank { stringResource(R.string.recipe_unnamed) }
                 IconButton(onClick = { RecipePrinter.print(context, jobName, buildRecipeHtml(context, d)) }) {
@@ -178,6 +195,10 @@ fun RecipeDetailScreen(
                 )
             }
         }
+    }
+
+    if (timerSheetOpen) {
+        CookingTimerSheet(state = timer, onDismiss = { timerSheetOpen = false })
     }
 
     DeleteConfirmSheet(

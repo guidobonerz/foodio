@@ -111,6 +111,13 @@
     <string name="action_add_recipe">Add recipe</string>
     <string name="action_edit">Edit</string>
     <string name="action_print">Print / save as PDF</string>
+    <string name="timer_title">Timer</string>
+    <string name="timer_hours">Hours</string>
+    <string name="timer_minutes">Minutes</string>
+    <string name="timer_seconds">Seconds</string>
+    <string name="timer_start">Start timer</string>
+    <string name="timer_stop">Stop timer</string>
+    <string name="timer_finished">Time\'s up!</string>
     <string name="action_export_recipes">Export recipes (JSON)</string>
     <string name="action_import_recipes">Import recipes (JSON)</string>
     <string name="action_scan_qr">Scan recipe QR code</string>
