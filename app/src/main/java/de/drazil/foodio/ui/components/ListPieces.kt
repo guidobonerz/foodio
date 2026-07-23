@@ -12,8 +12,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import de.drazil.foodio.R
 import de.drazil.foodio.ui.theme.BrandBlue
 import de.drazil.foodio.ui.theme.BrandOrange
 import de.drazil.foodio.ui.theme.Dimens
@@ -27,6 +29,22 @@ fun SectionHeader(text: String, modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .padding(Dimens.ScreenPadding),
+    )
+}
+
+/**
+ * Unterüberschrift „Non-Food" innerhalb einer Liste bzw. Shop-Gruppe – trennt
+ * die Non-Food-Artikel von den Lebensmitteln darüber.
+ */
+@Composable
+fun NonFoodHeader(modifier: Modifier = Modifier) {
+    Text(
+        text = stringResource(R.string.section_non_food),
+        style = MaterialTheme.typography.titleSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = Dimens.ScreenPadding, vertical = Dimens.TinyGap),
     )
 }
 

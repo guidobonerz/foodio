@@ -19,6 +19,7 @@
 
     <!-- List -->
     <string name="section_done">Done</string>
+    <string name="section_non_food">Non-food</string>
     <string name="item_unnamed">(unnamed)</string>
     <string name="empty_title">Your list is empty</string>
     <string name="empty_subtitle">Tap the plus to add your first item.</string>
@@ -37,6 +38,7 @@
     <string name="field_alternatives">Alternatives</string>
     <string name="field_alternatives_hint">Separate alternative ingredients with commas (e.g. margarine, vegetable oil). When transferring, the ingredient also counts as available if the pantry contains an alternative.</string>
     <string name="recipe_alternatives_label">or: %1$s</string>
+    <string name="field_non_food">Non-food item (e.g. dish soap)</string>
     <string name="field_shop">Shop</string>
     <string name="field_new_shop">New shop</string>
     <string name="shop_none">No shop</string>
@@ -61,6 +63,8 @@
     <string name="scan_field_stores">Available at</string>
     <string name="scan_field_ingredients">Ingredients</string>
     <string name="scan_field_barcode">Barcode</string>
+    <string name="scan_field_type">Classification</string>
+    <string name="scan_type_non_food">Non-food</string>
 
     <!-- Navigation. nav_shopping/nav_pantry are the tab titles in the goods module. -->
     <string name="nav_goods">Goods</string>

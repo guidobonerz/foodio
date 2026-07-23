@@ -1,10 +1,13 @@
 package de.drazil.foodio.ui.goods
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +32,7 @@ import de.drazil.foodio.ui.components.AutocompleteField
 import de.drazil.foodio.ui.components.ConditionSelector
 import de.drazil.foodio.ui.components.DeleteConfirmSheet
 import de.drazil.foodio.ui.components.deleteConfirmMessage
+import de.drazil.foodio.ui.components.FoodioCheckbox
 import de.drazil.foodio.ui.components.FoodioDropdownField
 import de.drazil.foodio.ui.components.FoodioNumberField
 import de.drazil.foodio.ui.components.FoodioScaffold
@@ -73,6 +77,9 @@ fun ItemEditScreen(
     // wenn die gewählte Einheit keine Maßeinheit ist.
     var contentQuantity by remember { mutableStateOf("") }
     var contentUnit by remember { mutableStateOf(MeasurementUnit.LITER) }
+    // Non-Food-Artikel (z. B. Spülmittel) landen in den Listen in einem
+    // eigenen Abschnitt (im Einkauf innerhalb der jeweiligen Shop-Gruppe).
+    var isNonFood by remember { mutableStateOf(false) }
     // Shop, dessen Löschung gerade zur Bestätigung ansteht.
     var pendingShopDelete by remember { mutableStateOf<Shop?>(null) }
 
@@ -87,6 +94,7 @@ fun ItemEditScreen(
                     conditions = it.conditionList.toSet()
                     contentQuantity = it.contentQuantity?.let(::formatQuantity).orEmpty()
                     contentUnit = it.contentMeasurementUnit ?: MeasurementUnit.LITER
+                    isNonFood = it.isNonFood
                 }
             } else {
                 shoppingViewModel.loadItem(itemId)?.let {
@@ -97,6 +105,7 @@ fun ItemEditScreen(
                     conditions = it.conditionList.toSet()
                     contentQuantity = it.contentQuantity?.let(::formatQuantity).orEmpty()
                     contentUnit = it.contentMeasurementUnit ?: MeasurementUnit.LITER
+                    isNonFood = it.isNonFood
                 }
             }
         }
@@ -124,9 +133,12 @@ fun ItemEditScreen(
         ),
         onBack = onDone,
     ) { padding ->
+        // Scrollbar, damit auch auf kleinen Displays (oder mit offener Tastatur)
+        // alle Felder samt Speichern-Button erreichbar bleiben.
         Column(
             modifier = Modifier
                 .padding(padding)
+                .verticalScroll(rememberScrollState())
                 .padding(Dimens.ScreenPadding)
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(Dimens.FieldGap),
@@ -221,6 +233,18 @@ fun ItemEditScreen(
                 selected = conditions,
                 onToggle = { c -> conditions = if (c in conditions) conditions - c else conditions + c },
             )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { isNonFood = !isNonFood },
+            ) {
+                FoodioCheckbox(
+                    checked = isNonFood,
+                    onCheckedChange = { isNonFood = it },
+                )
+                Text(stringResource(R.string.field_non_food))
+            }
             PrimaryButton(
                 text = stringResource(R.string.action_save),
                 onClick = {
@@ -232,12 +256,14 @@ fun ItemEditScreen(
                             shopId = selectedShopId,
                             contentQuantity = content,
                             contentUnitName = content?.let { contentUnit.name },
+                            isNonFood = isNonFood,
                         )
                     } else {
                         shoppingViewModel.saveItem(
                             itemId, name, qty, unit.name, selectedShopId, conditions,
                             contentQuantity = content,
                             contentUnitName = content?.let { contentUnit.name },
+                            isNonFood = isNonFood,
                         )
                     }
                     onDone()

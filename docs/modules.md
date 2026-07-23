@@ -37,6 +37,16 @@ Vereint Einkaufsliste und Vorrat unter einem Dach, getrennt über zwei Tabs.
 - **Nur im Einkauf-Tab wird die Liste nach Shop gruppiert**: Artikel ohne Shop
   zuerst, dann je Shop ein Abschnitt mit Kopfzeile.
 
+**Non-Food**
+- Artikel und Vorrat-Einträge können als **Non-Food** markiert werden (z. B.
+  Spülmittel) – Checkbox im gemeinsamen Bearbeiten-Panel.
+- In beiden Listen stehen Non-Food-Einträge in einem eigenen Abschnitt unter
+  der Überschrift „Non-Food"; im Einkauf-Tab **innerhalb** jeder Shop-Gruppe
+  (Lebensmittel zuerst, dann Non-Food), im Vorrat am Ende der Liste.
+- Die Markierung wandert überall mit: beim Abhaken in den Vorrat, beim
+  „Auf die Einkaufsliste"-Setzen, beim „Vorrat aufgebraucht"-Nachkauf und
+  beim Barcode-Scan.
+
 **Status / Abhaken**
 - Artikel kann als „erledigt" / „im Wagen" markiert werden.
 - Abhaken = gekauft: Die Menge wird auf passende Vorrat-Einträge verbucht
@@ -74,6 +84,11 @@ Vereint Einkaufsliste und Vorrat unter einem Dach, getrennt über zwei Tabs.
 - Liefert die Datenbank einen Laden (`stores`), wird der erste Eintrag als
   Shop angelegt bzw. wiederverwendet und dem Artikel/Vorratseintrag
   zugeordnet.
+- **Non-Food-Erkennung:** Über den `product_type` der Datenbank (alles außer
+  „food", z. B. „beauty"/„product") bzw. – falls der fehlt – über typische
+  Non-Food-Schlagwörter in den Kategorien wird geschätzt, ob das Produkt
+  Non-Food ist. Das Sheet zeigt die Einordnung an; der übernommene Eintrag
+  landet damit im Non-Food-Abschnitt (im Bearbeiten-Panel korrigierbar).
 
 ## Rezepte-Modul
 

@@ -78,6 +78,8 @@ class ShoppingViewModel(
             // Ebenso der Gebinde-Inhalt (z. B. 0,75 Liter je Flasche).
             contentQuantity = item.contentQuantity,
             contentUnit = item.contentUnit,
+            // Und die Non-Food-Einordnung (für neu angelegte Vorrat-Einträge).
+            isNonFood = item.isNonFood,
         )
     }
 
@@ -104,6 +106,7 @@ class ShoppingViewModel(
         conditions: Set<IngredientCondition>,
         contentQuantity: Double? = null,
         contentUnitName: String? = null,
+        isNonFood: Boolean = false,
     ) = viewModelScope.launch(Dispatchers.IO) {
         val existing = if (id != 0L) repo.getItem(id) else null
         val item = (existing ?: ShoppingItem()).apply {
@@ -114,6 +117,7 @@ class ShoppingViewModel(
             this.conditions = IngredientCondition.serialize(conditions)
             this.contentQuantity = contentQuantity
             this.contentUnit = contentUnitName
+            this.isNonFood = isNonFood
         }
         repo.upsertItem(item, shopId)
     }

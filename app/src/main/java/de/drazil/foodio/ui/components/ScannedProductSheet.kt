@@ -90,6 +90,11 @@ fun ScannedProductSheet(
                 "${formatQuantity(product.quantity ?: 1.0)} " +
                     stringResource((product.unit ?: MeasurementUnit.STUECK).labelRes)
             DetailRow(stringResource(R.string.scan_field_parsed), bookedQuantity)
+            // Non-Food-Vermutung (Produkttyp/Kategorien der Datenbank) – der
+            // Artikel landet damit im Non-Food-Abschnitt der Ziel-Liste.
+            if (product.isLikelyNonFood) {
+                DetailRow(stringResource(R.string.scan_field_type), stringResource(R.string.scan_type_non_food))
+            }
             product.rawQuantity?.let { DetailRow(stringResource(R.string.scan_field_package), it) }
             product.nutriScore?.let { DetailRow(stringResource(R.string.scan_field_nutriscore), it) }
             product.categories?.let { DetailRow(stringResource(R.string.scan_field_categories), it) }

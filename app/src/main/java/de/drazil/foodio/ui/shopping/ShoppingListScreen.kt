@@ -37,6 +37,7 @@ import de.drazil.foodio.ui.components.DeleteConfirmSheet
 import de.drazil.foodio.ui.components.deleteConfirmMessage
 import de.drazil.foodio.ui.components.EmptyState
 import de.drazil.foodio.ui.components.FoodioCheckbox
+import de.drazil.foodio.ui.components.NonFoodHeader
 import de.drazil.foodio.ui.components.RowIconButton
 import de.drazil.foodio.ui.components.SectionHeader
 import de.drazil.foodio.ui.components.SheetAction
@@ -73,14 +74,16 @@ fun ShoppingTab(
             contentPadding = PaddingValues(bottom = Dimens.ListBottomPadding),
         ) {
             // Offene Artikel nach Shop gruppiert (analog Rezept-Etappen):
-            // Artikel ohne Shop zuerst, dann je Shop ein Abschnitt.
+            // Artikel ohne Shop zuerst, dann je Shop ein Abschnitt. Innerhalb
+            // jeder Gruppe stehen Lebensmittel zuerst; Non-Food-Artikel folgen
+            // unter einer eigenen Unterüberschrift.
             state.openGroups.forEach { group ->
                 if (group.shopName != null) {
                     item(key = "shop_${group.shopName}") {
                         ShopHeader(group.shopName)
                     }
                 }
-                items(group.items, key = { it.id }) { item ->
+                items(group.foodItems, key = { it.id }) { item ->
                     ShoppingRow(
                         item = item,
                         // Shop steht schon in der Kopfzeile des Abschnitts.
@@ -89,6 +92,20 @@ fun ShoppingTab(
                         onEdit = { onEditItem(item.id) },
                         onShowActions = { actionsItem = item },
                     )
+                }
+                if (group.nonFoodItems.isNotEmpty()) {
+                    item(key = "nonfood_${group.shopName}") {
+                        NonFoodHeader()
+                    }
+                    items(group.nonFoodItems, key = { it.id }) { item ->
+                        ShoppingRow(
+                            item = item,
+                            showShop = group.shopName == null,
+                            onToggle = { viewModel.toggleDone(item) },
+                            onEdit = { onEditItem(item.id) },
+                            onShowActions = { actionsItem = item },
+                        )
+                    }
                 }
             }
             if (state.doneItems.isNotEmpty()) {

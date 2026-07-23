@@ -31,6 +31,8 @@ data class ScannedProduct(
     /** Siegel/Label wie „Bio, Fairtrade". */
     val labels: String? = null,
     val stores: String? = null,
+    /** Produkttyp der Datenbank („food", „beauty", „petfood", „product"), falls geliefert. */
+    val productType: String? = null,
 ) {
     /** Anzeigename für das Namensfeld: Produktname, ggf. mit Marke ergänzt. */
     val displayName: String
@@ -39,6 +41,30 @@ data class ScannedProduct(
     /** Erster Laden aus der Kommaliste [stores] – wird als Shop übernommen. */
     val primaryStore: String?
         get() = stores?.split(',')?.firstOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+
+    /**
+     * Beste Vermutung, ob das Produkt Non-Food ist (z. B. Spülmittel, Kosmetik):
+     * primär über den [productType] der Datenbank (alles außer „food"), sonst
+     * über typische Non-Food-Schlagwörter in den [categories]. Nur eine
+     * Heuristik – im Bearbeiten-Panel lässt sich die Einordnung korrigieren.
+     */
+    val isLikelyNonFood: Boolean
+        get() {
+            productType?.let { return it != "food" }
+            val cats = categories?.lowercase() ?: return false
+            return NON_FOOD_CATEGORY_KEYWORDS.any { it in cats }
+        }
+
+    companion object {
+        /** Schlagwörter (de/en), die in OFF-Kategorien auf Non-Food hindeuten. */
+        private val NON_FOOD_CATEGORY_KEYWORDS = listOf(
+            "non-food", "non food",
+            "hygiene", "kosmetik", "cosmetic", "körperpflege", "personal care",
+            "reinigung", "cleaning", "putzmittel", "waschmittel", "detergent",
+            "drogerie", "haushalt", "household",
+            "tiernahrung", "tierfutter", "pet food", "petfood",
+        )
+    }
 }
 
 /**
@@ -57,7 +83,8 @@ class OpenFoodFactsApi(
         if (code.isEmpty() || !code.all(Char::isDigit)) return@withContext null
         val url = "$BASE_URL/api/v2/product/$code.json" +
             "?fields=product_name,product_name_de,brands,quantity,image_front_url," +
-            "categories,nutriscore_grade,ingredients_text,ingredients_text_de,labels,stores&lc=de"
+            "categories,nutriscore_grade,ingredients_text,ingredients_text_de,labels,stores," +
+            "product_type&lc=de"
         val body = client.newCall(request(url)).execute().use { resp ->
             // Unbekannter Barcode: die API antwortet mit 404 (plus status=0 im Body).
             if (resp.code == 404) return@withContext null
@@ -86,6 +113,7 @@ class OpenFoodFactsApi(
             ingredients = product.str("ingredients_text_de") ?: product.str("ingredients_text"),
             labels = product.str("labels")?.stripLanguagePrefixes(),
             stores = product.str("stores"),
+            productType = product.str("product_type")?.lowercase(),
         )
     }
 

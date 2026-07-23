@@ -36,6 +36,7 @@ import de.drazil.foodio.ui.components.ActionsSheet
 import de.drazil.foodio.ui.components.DeleteConfirmSheet
 import de.drazil.foodio.ui.components.deleteConfirmMessage
 import de.drazil.foodio.ui.components.EmptyState
+import de.drazil.foodio.ui.components.NonFoodHeader
 import de.drazil.foodio.ui.components.RowIconButton
 import de.drazil.foodio.ui.components.SheetAction
 import de.drazil.foodio.ui.theme.BrandBlue
@@ -45,7 +46,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Vorrats-Tab des Waren-Moduls (vormals eigener Screen). Die Liste bleibt
- * bewusst flach (alphabetisch) – nach Shop gruppiert wird nur der Einkauf;
+ * bewusst flach (alphabetisch), nur Non-Food-Einträge stehen in einem eigenen
+ * Abschnitt am Ende – nach Shop gruppiert wird nur der Einkauf;
  * Top-Bar, FAB und Inventur-Einstieg liegen beim umgebenden
  * [de.drazil.foodio.ui.goods.GoodsScreen].
  */
@@ -70,16 +72,31 @@ fun PantryTab(
             )
         }
     } else {
+        // Lebensmittel zuerst (alphabetisch), Non-Food-Einträge folgen unter
+        // einer eigenen Unterüberschrift – analog zur Einkaufsliste.
+        val (nonFoodItems, foodItems) = items.partition { it.isNonFood }
         LazyColumn(
             modifier = modifier,
             contentPadding = PaddingValues(bottom = Dimens.ListBottomPadding),
         ) {
-            items(items, key = { it.id }) { item ->
+            items(foodItems, key = { it.id }) { item ->
                 PantryRow(
                     item = item,
                     onClick = { onEdit(item.id) },
                     onShowActions = { actionsItem = item },
                 )
+            }
+            if (nonFoodItems.isNotEmpty()) {
+                item(key = "nonfood_header") {
+                    NonFoodHeader()
+                }
+                items(nonFoodItems, key = { it.id }) { item ->
+                    PantryRow(
+                        item = item,
+                        onClick = { onEdit(item.id) },
+                        onShowActions = { actionsItem = item },
+                    )
+                }
             }
         }
     }

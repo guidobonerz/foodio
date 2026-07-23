@@ -28,6 +28,8 @@ data class ShoppingRowUi(
     /** Zustände (z. B. frisch, gehackt), leer ohne Zustände. */
     val conditions: List<IngredientCondition>,
     val shopName: String?,
+    /** Non-Food-Artikel – steht innerhalb seiner Gruppe im Non-Food-Abschnitt. */
+    val isNonFood: Boolean,
 )
 
 /** Wandelt ein Entity in die anzeigefertige Zeile um (läuft off-main). */
@@ -41,22 +43,32 @@ fun ShoppingItem.toRowUi(): ShoppingRowUi = ShoppingRowUi(
     contentUnit = contentMeasurementUnit,
     conditions = conditionList,
     shopName = shopTarget?.name,
+    isNonFood = isNonFood,
 )
 
 /**
  * Abschnitt der Einkaufsliste: alle offenen Artikel eines Shops (analog zu den
  * Etappen eines Rezepts). [shopName] == null sammelt Artikel ohne Shop-Zuordnung;
- * dieser Abschnitt steht ohne Kopfzeile vor den Shop-Abschnitten.
+ * dieser Abschnitt steht ohne Kopfzeile vor den Shop-Abschnitten. Innerhalb
+ * jeder Gruppe stehen Lebensmittel zuerst, Non-Food-Artikel folgen unter einer
+ * eigenen Unterüberschrift.
  */
 data class ShopGroupUi(
     val shopName: String?,
-    val items: List<ShoppingRowUi>,
+    val foodItems: List<ShoppingRowUi>,
+    val nonFoodItems: List<ShoppingRowUi>,
 )
 
-/** Gruppiert offene Artikel nach Shop: ohne Shop zuerst, dann Shops alphabetisch. */
+/**
+ * Gruppiert offene Artikel nach Shop: ohne Shop zuerst, dann Shops alphabetisch;
+ * innerhalb jeder Gruppe getrennt nach Lebensmitteln und Non-Food.
+ */
 fun List<ShoppingRowUi>.toShopGroups(): List<ShopGroupUi> =
     groupBy { it.shopName }
-        .map { (shopName, items) -> ShopGroupUi(shopName, items) }
+        .map { (shopName, items) ->
+            val (nonFood, food) = items.partition { it.isNonFood }
+            ShopGroupUi(shopName, foodItems = food, nonFoodItems = nonFood)
+        }
         .sortedWith(compareBy({ it.shopName != null }, { it.shopName?.lowercase() }))
 
 /** Gesamter Zustand der Einkaufsliste, den die UI rendert. */

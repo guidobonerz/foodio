@@ -29,7 +29,7 @@
     },
     {
       "id": "2:3201183153406597669",
-      "lastPropertyId": "11:6702954719429185051",
+      "lastPropertyId": "12:2918045722871881114",
       "name": "ShoppingItem",
       "properties": [
         {
@@ -90,13 +90,18 @@
           "id": "11:6702954719429185051",
           "name": "contentUnit",
           "type": 9
+        },
+        {
+          "id": "12:2918045722871881114",
+          "name": "isNonFood",
+          "type": 1
         }
       ],
       "relations": []
     },
     {
       "id": "3:11504149331748521",
-      "lastPropertyId": "10:2629666857437926280",
+      "lastPropertyId": "11:799677219787672157",
       "name": "PantryItem",
       "properties": [
         {
@@ -147,6 +152,11 @@
           "type": 11,
           "flags": 520,
           "relationTarget": "Shop"
+        },
+        {
+          "id": "11:799677219787672157",
+          "name": "isNonFood",
+          "type": 1
         }
       ],
       "relations": []

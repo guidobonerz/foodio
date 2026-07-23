@@ -42,6 +42,8 @@ class ScanViewModel(
                 name = product.displayName,
                 quantity = product.quantity ?: 1.0,
                 unit = (product.unit ?: MeasurementUnit.STUECK).name,
+                // Non-Food-Vermutung der Produktdatenbank (Produkttyp/Kategorien).
+                isNonFood = product.isLikelyNonFood,
             ),
             shopId = resolveShopId(product),
         )
@@ -60,6 +62,8 @@ class ScanViewModel(
             unit = product.unit ?: MeasurementUnit.STUECK,
             add = true,
             shopId = resolveShopId(product),
+            // Non-Food-Vermutung der Produktdatenbank (Produkttyp/Kategorien).
+            isNonFood = product.isLikelyNonFood,
         )
     }
 

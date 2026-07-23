@@ -31,6 +31,7 @@ data class PantryRestockPrompt(
     val contentQuantity: Double?,
     val contentUnit: String?,
     val shopId: Long?,
+    val isNonFood: Boolean,
 ) {
     /** Einheit für den Dialogtext – das lokalisierte Label löst die UI auf. */
     val measurementUnit: MeasurementUnit
@@ -106,6 +107,7 @@ class PantryRestockCoordinator(
                 conditions = prompt.conditions,
                 contentQuantity = prompt.contentQuantity,
                 contentUnit = prompt.contentUnit,
+                isNonFood = prompt.isNonFood,
             ),
             shopId = prompt.shopId,
         )
@@ -120,6 +122,7 @@ class PantryRestockCoordinator(
         contentQuantity = item.contentQuantity,
         contentUnit = item.contentUnit,
         shopId = item.shopTarget?.id,
+        isNonFood = item.isNonFood,
     )
 
     companion object {

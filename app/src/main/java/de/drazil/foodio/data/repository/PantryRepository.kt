@@ -73,6 +73,7 @@ class PantryRepository(store: BoxStore) {
         shopId: Long? = null,
         contentQuantity: Double? = null,
         contentUnit: String? = null,
+        isNonFood: Boolean = false,
     ) {
         val key = name.trim().lowercase()
         if (key.isEmpty() || quantity <= 0) return
@@ -86,6 +87,7 @@ class PantryRepository(store: BoxStore) {
                     conditions = conditions,
                     contentQuantity = contentQuantity,
                     contentUnit = contentUnit,
+                    isNonFood = isNonFood,
                 )
                 item.shopTarget = shopId?.let { shopBox.get(it) }
                 box.put(item)

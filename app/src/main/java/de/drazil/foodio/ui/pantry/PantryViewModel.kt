@@ -64,7 +64,8 @@ class PantryViewModel(
         conditions: Set<IngredientCondition>,
         shopId: Long? = null,
         contentQuantity: Double? = null,
-        contentUnitName: String? = null
+        contentUnitName: String? = null,
+        isNonFood: Boolean = false,
     ) = viewModelScope.launch(Dispatchers.IO) {
         val existing = if (id != 0L) repo.getItem(id) else null
         // Vor dem Überschreiben festhalten – die „letzte Menge" wandert beim
@@ -78,6 +79,7 @@ class PantryViewModel(
             this.conditions = IngredientCondition.serialize(conditions)
             this.contentQuantity = contentQuantity
             this.contentUnit = contentUnitName
+            this.isNonFood = isNonFood
         }
         repo.upsertItem(item, shopId)
         if (previousQuantity != null && previousQuantity > 0 && quantity <= 0.0) {
@@ -131,6 +133,7 @@ class PantryViewModel(
                 conditions = item.conditions,
                 contentQuantity = item.contentQuantity,
                 contentUnit = item.contentUnit,
+                isNonFood = item.isNonFood,
             ),
             shopId = item.shopTarget?.id,
         )

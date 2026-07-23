@@ -19,6 +19,7 @@
 
     <!-- Liste -->
     <string name="section_done">Erledigt</string>
+    <string name="section_non_food">Non-Food</string>
     <string name="item_unnamed">(ohne Namen)</string>
     <string name="empty_title">Deine Liste ist leer</string>
     <string name="empty_subtitle">Tippe auf das Plus, um den ersten Artikel hinzuzufügen.</string>
@@ -37,6 +38,7 @@
     <string name="field_alternatives">Alternativen</string>
     <string name="field_alternatives_hint">Alternative Zutaten durch Komma trennen (z. B. Margarine, Pflanzenöl). Die Zutat gilt beim Übernehmen auch als vorhanden, wenn der Vorrat eine Alternative führt.</string>
     <string name="recipe_alternatives_label">oder: %1$s</string>
+    <string name="field_non_food">Non-Food-Artikel (z. B. Spülmittel)</string>
     <string name="field_shop">Shop</string>
     <string name="field_new_shop">Neuer Shop</string>
     <string name="shop_none">Kein Shop</string>
@@ -61,6 +63,8 @@
     <string name="scan_field_stores">Erhältlich bei</string>
     <string name="scan_field_ingredients">Zutaten</string>
     <string name="scan_field_barcode">Barcode</string>
+    <string name="scan_field_type">Einordnung</string>
+    <string name="scan_type_non_food">Non-Food</string>
 
     <!-- Navigation. nav_shopping/nav_pantry sind die Tab-Titel im Waren-Modul. -->
     <string name="nav_goods">Waren</string>

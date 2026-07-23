@@ -30,6 +30,8 @@ data class ShoppingItem(
     var contentQuantity: Double? = null,
     /** Maßeinheit des Gebinde-Inhalts (nur [MeasurementUnit.MEASURE]). */
     var contentUnit: String? = null,
+    /** Non-Food-Artikel (z. B. Spülmittel) – wird in der Liste separat gruppiert. */
+    var isNonFood: Boolean = false,
     var createdAt: Long = System.currentTimeMillis()
 ) {
     /** Optionale Shop-Zuordnung. Wird von ObjectBox verwaltet. */

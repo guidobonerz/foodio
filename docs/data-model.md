@@ -14,6 +14,7 @@ data class ShoppingItem(
     var conditions: String? = null,                 // Zustände (kommagetrennt)
     var contentQuantity: Double? = null,            // Inhalt eines Gebindes …
     var contentUnit: String? = null,                // … in dieser Maßeinheit
+    var isNonFood: Boolean = false,                 // Non-Food (eigener Listen-Abschnitt)
     var createdAt: Long = System.currentTimeMillis()
 ) {
     lateinit var shop: ToOne<Shop>                   // optionale Shop-Zuordnung
@@ -28,6 +29,7 @@ data class PantryItem(
     var conditions: String? = null,                 // Zustände (kommagetrennt)
     var contentQuantity: Double? = null,            // Inhalt eines Gebindes …
     var contentUnit: String? = null,                // … in dieser Maßeinheit
+    var isNonFood: Boolean = false,                 // Non-Food (eigener Listen-Abschnitt)
     var createdAt: Long = System.currentTimeMillis()
 ) {
     lateinit var shop: ToOne<Shop>                   // optionale Shop-Zuordnung

@@ -2,7 +2,9 @@ package de.drazil.foodio.data.remote
 
 import de.drazil.foodio.data.model.MeasurementUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OpenFoodFactsApiTest {
@@ -42,6 +44,19 @@ class OpenFoodFactsApiTest {
         assertEquals("Ehrmann Joghurt mild", brandInName.displayName)
         val noBrand = ScannedProduct("4001234", "Joghurt mild", null, null, null)
         assertEquals("Joghurt mild", noBrand.displayName)
+    }
+
+    @Test
+    fun `non-food wird ueber produkttyp oder kategorien erkannt`() {
+        val beauty = ScannedProduct("4001234", "Duschgel", null, null, null, productType = "beauty")
+        assertTrue(beauty.isLikelyNonFood)
+        // Der Produkttyp der Datenbank hat Vorrang vor den Kategorien.
+        val food = ScannedProduct("4001234", "Joghurt", null, null, null, productType = "food", categories = "Hygiene")
+        assertFalse(food.isLikelyNonFood)
+        val byCategory = ScannedProduct("4001234", "Spülmittel", null, null, null, categories = "Reinigungsmittel")
+        assertTrue(byCategory.isLikelyNonFood)
+        val unknown = ScannedProduct("4001234", "Joghurt", null, null, null)
+        assertFalse(unknown.isLikelyNonFood)
     }
 
     @Test
