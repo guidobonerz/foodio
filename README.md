@@ -19,9 +19,9 @@ Voraussetzung: Android 16 (API 36) oder neuer.
 
 ## Screenshots
 
-| Einkauf | Vorrat | Aktions-Menü | Rezepte | Rezept-Detail | Kochportal |
-|:--:|:--:|:--:|:--:|:--:|:--:|
-| <img src="images/Screenshot_20260716-100638.png" alt="Einkaufsliste, nach Shops gruppiert" width="140"> | <img src="images/Screenshot_20260716-073330.png" alt="Waren-Modul, Tab Vorrat" width="140"> | <img src="images/Screenshot_20260716-073352.png" alt="Aktions-Menü eines Vorrat-Eintrags" width="140"> | <img src="images/Screenshot_20260716-073417.png" alt="Rezeptliste" width="140"> | <img src="images/Screenshot_20260716-073435.png" alt="Rezept-Detail mit Portionen-Skalierung" width="140"> | <img src="images/Screenshot_20260716-073459.png" alt="Rezeptsuche im Kochportal" width="140"> |
+| Einkauf | Vorrat | Aktions-Menü | Rezepte | Rezept-Detail | Kochtimer | Kochportal |
+|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
+| <img src="images/Screenshot_20260716-100638.png" alt="Einkaufsliste, nach Shops gruppiert" width="140"> | <img src="images/Screenshot_20260716-073330.png" alt="Waren-Modul, Tab Vorrat" width="140"> | <img src="images/Screenshot_20260716-073352.png" alt="Aktions-Menü eines Vorrat-Eintrags" width="140"> | <img src="images/Screenshot_20260716-073417.png" alt="Rezeptliste" width="140"> | <img src="images/Screenshot_20260716-073435.png" alt="Rezept-Detail mit Portionen-Skalierung" width="140"> | <img src="images/Screenshot_20260724-170432.png" alt="Kochtimer in der Rezept-Detailansicht" width="140"> | <img src="images/Screenshot_20260716-073459.png" alt="Rezeptsuche im Kochportal" width="140"> |
 
 ## Kurzanleitung
 
@@ -32,6 +32,10 @@ Die Bottom-Bar führt zu den drei Modulen; die vierte Zelle ist der Barcode-Scan
 - Im Tab *Einkauf* Artikel mit Menge, Einheit und optionalem Shop anlegen.
   Bereits benutzte Namen werden vorgeschlagen. Die Liste ist nach Shop
   gruppiert, Artikel ohne Shop stehen oben.
+- Einträge lassen sich als **Non-Food** markieren (z. B. Spülmittel) und stehen
+  dann in beiden Listen in einem eigenen Abschnitt *Non-Food* – im Einkauf
+  innerhalb jeder Shop-Gruppe, im Vorrat am Ende. Die Markierung wandert beim
+  Abhaken, Nachkaufen und Scannen automatisch mit.
 - Einen Artikel **abhaken** heißt „gekauft": Die Menge wird auf den Vorrat
   verbucht (inklusive Einheiten-Umrechnung), fehlt der Artikel dort, wird er neu
   angelegt. Das Häkchen zurücknehmen zieht die Menge wieder ab.
@@ -44,7 +48,8 @@ Die Bottom-Bar führt zu den drei Modulen; die vierte Zelle ist der Barcode-Scan
 
 **Barcode-Scan** – den Code auf der Verpackung scannen. Das Produkt wird bei
 Open Food Facts nachgeschlagen; im Sheet wählt man *In den Einkaufswagen* oder
-*In den Vorrat*.
+*In den Vorrat*. Anhand der Produktdaten erkennt foodio, ob es sich um ein
+Non-Food-Produkt handelt, und ordnet den Eintrag entsprechend ein.
 
 **Rezepte** – Titel, Portionen, Zutaten und formatierte Zubereitungsschritte,
 optional gegliedert in Etappen (z. B. Vorteig/Hauptteig).
@@ -56,6 +61,9 @@ optional gegliedert in Etappen (z. B. Vorteig/Hauptteig).
   („3 Stück Banane") – und sie ändert sich mit den Portionen.
 - **Zutaten übernehmen** setzt die Zutaten auf die Einkaufsliste; was laut
   Vorrat schon da ist, ist vorab abgewählt.
+- Der **Kochtimer** in der Top-Bar der Detailansicht zählt Stunden, Minuten
+  und Sekunden herunter – auch bei geschlossenem Timer-Sheet. Ist die Zeit
+  abgelaufen, blinkt das Timer-Symbol rot.
 - Rezepte lassen sich als JSON exportieren und importieren, einzeln per
   QR-Code übertragen und als PDF drucken.
 
