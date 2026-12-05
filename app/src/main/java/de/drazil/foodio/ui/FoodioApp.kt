@@ -125,6 +125,7 @@ object Dest {
     /** Kamera-Scanner-Panel: Produkt-Barcode (Bottom-Bar) bzw. Rezept-QR-Code. */
     const val SCAN_PRODUCT = "scan_product"
     const val SCAN_QR = "scan_qr"
+    const val SCAN_LIST_QR = "scan_list_qr"
 
     const val PORTAL_DETAIL = "portal_detail/{source}/{id}"
     fun portalDetail(source: String, id: String) = "portal_detail/$source/$id"
@@ -137,7 +138,7 @@ object Dest {
      * ein Modul werden sie geschlossen, statt im Zustand des verlassenen Tabs
      * mitgesichert zu werden (siehe [FoodioBottomBar]).
      */
-    val scanRoutes = setOf(SCAN_PRODUCT, SCAN_QR)
+    val scanRoutes = setOf(SCAN_PRODUCT, SCAN_QR, SCAN_LIST_QR)
 
     /**
      * Ziele, über denen die Bottom-Bar sichtbar bleibt: die Top-Level-Module
@@ -292,13 +293,21 @@ fun FoodioApp() {
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),
         ) {
-        composable(Dest.GOODS) {
+        composable(Dest.GOODS) { entry ->
+            // Ergebnis des QR-Scanner-Panels (geteilte Einkaufsliste); wird
+            // nach dem Import wieder geleert.
+            val scannedQr by entry.savedStateHandle
+                .getStateFlow<String?>("scanned_qr", null)
+                .collectAsStateWithLifecycle()
             GoodsScreen(
                 onAddItem = { navController.navigate(Dest.itemEdit(0L)) },
                 onEditItem = { id -> navController.navigate(Dest.itemEdit(id)) },
                 onAddPantry = { navController.navigate(Dest.pantryEdit(0L)) },
                 onEditPantry = { id -> navController.navigate(Dest.pantryEdit(id)) },
                 onInventory = { navController.navigate(Dest.PANTRY_INVENTORY) },
+                onScanListQr = { navController.navigate(Dest.SCAN_LIST_QR) },
+                scannedQr = scannedQr,
+                onScannedQrConsumed = { entry.savedStateHandle["scanned_qr"] = null },
             )
         }
         // Ein gemeinsames Bearbeiten-Panel für beide Tabs des Waren-Moduls;
@@ -426,6 +435,18 @@ fun FoodioApp() {
                 formats = QrCodeFormats,
                 onResult = { content ->
                     // Ergebnis an die Rezeptliste zurückreichen (dort Import).
+                    navController.previousBackStackEntry?.savedStateHandle?.set("scanned_qr", content)
+                    navController.popBackStack()
+                },
+            )
+        }
+        composable(Dest.SCAN_LIST_QR) {
+            ScannerScreen(
+                title = stringResource(R.string.action_scan_list_qr),
+                prompt = stringResource(R.string.scan_list_qr_prompt),
+                formats = QrCodeFormats,
+                onResult = { content ->
+                    // Ergebnis an das Waren-Modul zurückreichen (dort Import).
                     navController.previousBackStackEntry?.savedStateHandle?.set("scanned_qr", content)
                     navController.popBackStack()
                 },

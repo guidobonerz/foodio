@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import de.drazil.foodio.data.backup.ImportResult
+import de.drazil.foodio.data.backup.ShoppingShareManager
 import de.drazil.foodio.data.model.IngredientCondition
 import de.drazil.foodio.data.model.Shop
 import de.drazil.foodio.data.model.ShoppingItem
@@ -28,6 +30,7 @@ class ShoppingViewModel(
     private val repo: ShoppingRepository,
     private val pantryRepo: PantryRepository,
     catalog: ItemCatalogRepository,
+    private val shareManager: ShoppingShareManager,
 ) : ViewModel() {
 
     val uiState: StateFlow<ShoppingUiState> =
@@ -125,6 +128,14 @@ class ShoppingViewModel(
     suspend fun loadItem(id: Long): ShoppingItem? =
         withContext(Dispatchers.IO) { repo.getItem(id) }
 
+    /** Kompaktes JSON der offenen Artikel (für die QR-Übertragung) oder null bei leerer Liste. */
+    suspend fun exportShareJson(): String? =
+        withContext(Dispatchers.IO) { shareManager.export() }
+
+    /** Hängt geteilte Artikel (z. B. aus einem QR-Code) an die Liste an; wirft bei ungültigem Inhalt. */
+    suspend fun importShareJson(content: String): ImportResult =
+        withContext(Dispatchers.IO) { shareManager.import(content) }
+
     fun addShop(name: String) = viewModelScope.launch(Dispatchers.IO) {
         val trimmed = name.trim()
         if (trimmed.isNotEmpty()) repo.upsertShop(Shop(name = trimmed))
@@ -136,7 +147,8 @@ class ShoppingViewModel(
                 ShoppingViewModel(
                     ServiceLocator.shoppingRepository,
                     ServiceLocator.pantryRepository,
-                    ServiceLocator.itemCatalogRepository
+                    ServiceLocator.itemCatalogRepository,
+                    ServiceLocator.shoppingShareManager,
                 )
             }
         }

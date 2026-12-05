@@ -48,6 +48,8 @@ import de.drazil.foodio.R
 import de.drazil.foodio.data.model.RecipeIngredient
 import de.drazil.foodio.ui.common.formatQuantity
 import de.drazil.foodio.ui.components.loadSteps
+import de.drazil.foodio.ui.share.BluetoothSendSheet
+import de.drazil.foodio.ui.share.ShareContent
 import de.drazil.foodio.ui.components.ActionsSheet
 import de.drazil.foodio.ui.components.CookingTimerSheet
 import de.drazil.foodio.ui.components.SheetAction
@@ -94,6 +96,7 @@ fun RecipeDetailScreen(
     // Kochtimer: Zustand auf Screen-Ebene, damit er das Sheet überlebt.
     val timer = rememberCookingTimerState()
     var timerSheetOpen by remember { mutableStateOf(false) }
+    var bluetoothSheetOpen by remember { mutableStateOf(false) }
 
     // Neu laden bei externen Datenänderungen (state.recipes) UND nach im Screen
     // ausgeführten Aktionen wie Etappe/Zutat löschen ([revision]).
@@ -140,6 +143,10 @@ fun RecipeDetailScreen(
                 val jobName = d.recipe.title.ifBlank { stringResource(R.string.recipe_unnamed) }
                 IconButton(onClick = { RecipePrinter.print(context, jobName, buildRecipeHtml(context, d)) }) {
                     Icon(painterResource(R.drawable.ic_print), stringResource(R.string.action_print))
+                }
+                // Rezept per Bluetooth an ein anderes Gerät senden.
+                IconButton(onClick = { bluetoothSheetOpen = true }) {
+                    Icon(painterResource(R.drawable.ic_bluetooth), stringResource(R.string.action_send_bluetooth))
                 }
             }
             IconButton(onClick = { onEditRecipe(recipeId) }) {
@@ -199,6 +206,13 @@ fun RecipeDetailScreen(
 
     if (timerSheetOpen) {
         CookingTimerSheet(state = timer, onDismiss = { timerSheetOpen = false })
+    }
+
+    if (bluetoothSheetOpen && d != null) {
+        BluetoothSendSheet(
+            content = ShareContent.Recipe(recipeId, d.recipe.title),
+            onDismiss = { bluetoothSheetOpen = false },
+        )
     }
 
     DeleteConfirmSheet(

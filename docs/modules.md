@@ -54,6 +54,15 @@ Vereint Einkaufsliste und Vorrat unter einem Dach, getrennt über zwei Tabs.
   angelegt – ein hinterlegter Shop wandert mit. Zurücknehmen zieht die Menge
   wieder ab.
 
+**Einkaufsliste teilen**
+- Die offene Einkaufsliste lässt sich per **QR-Code** auf ein anderes Gerät
+  übertragen: QR-Symbol in der Top-Bar zeigt den Code, das Scan-Symbol
+  daneben liest ihn auf dem Zielgerät ein. Alternativ per Bluetooth (siehe
+  „Teilen per Bluetooth").
+- Import ist ein Merge: Artikel, die mit gleichem Namen und gleicher Einheit
+  schon offen auf der Liste stehen, werden übersprungen. Passt die Liste
+  nicht in einen QR-Code, verweist das Sheet auf Bluetooth.
+
 ### Tab „Vorrat" (Vorrat zu Hause)
 
 - Einträge mit Menge, Einheit, optionalen Zuständen und optionalem
@@ -94,7 +103,8 @@ Vereint Einkaufsliste und Vorrat unter einem Dach, getrennt über zwei Tabs.
 
 - Rezepte und die Einkaufsliste lassen sich direkt zwischen zwei Geräten mit
   Foodio übertragen (klassisches Bluetooth/RFCOMM, ohne Internet).
-- **Senden:** einzelnes Rezept über das Aktions-Menü der Rezeptliste („Per
+- **Senden:** einzelnes Rezept über das Bluetooth-Symbol in der Top-Bar der
+  Rezept-Detailansicht oder über das Aktions-Menü der Rezeptliste („Per
   Bluetooth senden"); die offene Einkaufsliste über das Bluetooth-Symbol in
   der Top-Bar des Einkauf-Tabs. Ein Sheet listet die gekoppelten Geräte, ein
   Tipp sendet.
