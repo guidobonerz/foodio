@@ -25,7 +25,8 @@ app/src/main/java/de/drazil/foodio/
 │   │   ├── RecipeRepository.kt
 │   │   ├── ItemCatalogRepository.kt  # zentrale Namensvorschläge
 │   │   └── CookingPortalRepository.kt
-│   ├── backup/                   # Rezept-Export/-Import (JSON-DTOs)
+│   ├── backup/                   # Rezept-Export/-Import, Einkaufslisten-Teilen (JSON-DTOs)
+│   ├── bluetooth/                # BluetoothTransfer (RFCOMM zwischen gekoppelten Geräten)
 │   ├── prefs/                    # Einstellungen (SharedPreferences)
 │   └── remote/                   # Portal-Quellen, Parser, OpenFoodFactsApi
 ├── ui/
@@ -43,6 +44,7 @@ app/src/main/java/de/drazil/foodio/
 │   │   └── PantryViewModel.kt
 │   ├── scan/
 │   │   └── ScanViewModel.kt      # Barcode-Lookup + Buchen auf Einkauf/Vorrat
+│   ├── share/                    # Bluetooth-Sheets (Senden/Empfangen) + ViewModel
 │   ├── recipe/                   # Rezeptliste, Detail, Editoren, Übernehmen
 │   ├── portal/                   # Kochportal-Suche + Detail
 │   ├── settings/                 # Einstellungs-Sheet

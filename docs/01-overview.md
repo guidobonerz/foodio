@@ -17,6 +17,7 @@ das System selbst.
 
 Umgesetzt sind inzwischen das **Waren-Modul** (Einkaufsliste und Vorrat unter
 einem Dach, getrennt über Tabs), das **Rezepte-Modul**, das **Kochportal**
-(Rezeptsuche in externen Portalen) und ein app-weiter **Barcode-Scan**.
+(Rezeptsuche in externen Portalen), ein app-weiter **Barcode-Scan** und das
+**Teilen per Bluetooth** (Rezepte und Einkaufsliste zwischen zwei Geräten).
 Details in [Module](modules.md). Einzig der Produkt-Lookup beim Barcode-Scan
 und die Kochportal-Suche brauchen eine Internetverbindung.

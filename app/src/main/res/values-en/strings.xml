@@ -38,7 +38,7 @@
     <string name="field_alternatives">Alternatives</string>
     <string name="field_alternatives_hint">Separate alternative ingredients with commas (e.g. margarine, vegetable oil). When transferring, the ingredient also counts as available if the pantry contains an alternative.</string>
     <string name="recipe_alternatives_label">or: %1$s</string>
-    <string name="field_non_food">Non-food item (e.g. dish soap)</string>
+    <string name="field_non_food">Non-food item</string>
     <string name="field_shop">Shop</string>
     <string name="field_new_shop">New shop</string>
     <string name="shop_none">No shop</string>
@@ -302,4 +302,28 @@
     <string name="condition_pickled">pickled</string>
     <string name="condition_large">large</string>
     <string name="condition_small">small</string>
+
+    <!-- Sharing via Bluetooth -->
+    <string name="action_send_bluetooth">Send via Bluetooth</string>
+    <string name="action_receive_bluetooth">Receive via Bluetooth</string>
+    <string name="action_share_list_bluetooth">Send shopping list via Bluetooth</string>
+    <string name="bt_shopping_list">Shopping list</string>
+    <string name="bt_unsupported">This device has no Bluetooth.</string>
+    <string name="bt_permission_needed">To share via Bluetooth, Foodio needs the “Nearby devices” permission.</string>
+    <string name="bt_action_grant">Grant permission</string>
+    <string name="bt_disabled">Bluetooth is turned off.</string>
+    <string name="bt_action_enable">Turn on Bluetooth</string>
+    <string name="bt_send_hint">On the other device, open “Receive via Bluetooth” in the menu, then tap the device here.</string>
+    <string name="bt_no_devices">No paired devices. Pair the other device in the Bluetooth settings first.</string>
+    <string name="bt_action_settings">Bluetooth settings</string>
+    <string name="bt_sending">Sending to %1$s …</string>
+    <string name="bt_sent">Sent.</string>
+    <string name="bt_receiving">Waiting for data … On the other device, choose “Send via Bluetooth” and tap this device. Both devices must be paired.</string>
+    <string name="bt_received_recipes">Recipes: %1$d imported, %2$d duplicates skipped</string>
+    <string name="bt_received_items">Shopping list: %1$d items added, %2$d already on the list</string>
+    <string name="bt_received_nothing">The transfer contained no data.</string>
+    <string name="bt_error_nothing_to_send">There is nothing to send.</string>
+    <string name="bt_error_connection">Connection failed. Is “Receive via Bluetooth” open on the other device, and are both devices paired?</string>
+    <string name="bt_error_invalid">The received data could not be read.</string>
+    <string name="bt_action_retry">Try again</string>
 </resources>

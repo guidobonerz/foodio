@@ -61,6 +61,8 @@ import de.drazil.foodio.ui.components.FoodioScaffold
 import de.drazil.foodio.ui.components.RowIconButton
 import de.drazil.foodio.ui.components.SettingsMenuAction
 import de.drazil.foodio.ui.components.rememberSnackbarHostState
+import de.drazil.foodio.ui.share.BluetoothSendSheet
+import de.drazil.foodio.ui.share.ShareContent
 import de.drazil.foodio.ui.theme.BrandBlue
 import de.drazil.foodio.ui.theme.BrandRed
 import de.drazil.foodio.ui.theme.BrandYellow
@@ -88,6 +90,8 @@ fun RecipeListScreen(
     var pendingDelete by remember { mutableStateOf<RecipeRowUi?>(null) }
     var qrRecipe by remember { mutableStateOf<RecipeRowUi?>(null) }
     var ratingRecipe by remember { mutableStateOf<RecipeRowUi?>(null) }
+    // Rezept, das gerade per Bluetooth gesendet werden soll.
+    var bluetoothRecipe by remember { mutableStateOf<RecipeRowUi?>(null) }
     // Rezept, dessen Aktions-Sheet (Drei-Punkte-Menü) gerade offen ist.
     var actionsRecipe by remember { mutableStateOf<RecipeRowUi?>(null) }
 
@@ -206,12 +210,20 @@ fun RecipeListScreen(
             },
             onRate = { ratingRecipe = recipe; actionsRecipe = null },
             onShowQr = { qrRecipe = recipe; actionsRecipe = null },
+            onSendBluetooth = { bluetoothRecipe = recipe; actionsRecipe = null },
             onDelete = { pendingDelete = recipe; actionsRecipe = null },
         )
     }
 
     qrRecipe?.let { recipe ->
         RecipeQrSheet(recipe = recipe, viewModel = viewModel, onDismiss = { qrRecipe = null })
+    }
+
+    bluetoothRecipe?.let { recipe ->
+        BluetoothSendSheet(
+            content = ShareContent.Recipe(recipe.id, recipe.title),
+            onDismiss = { bluetoothRecipe = null },
+        )
     }
 
     ratingRecipe?.let { recipe ->
@@ -387,7 +399,8 @@ private fun RecipeRow(
 
 /**
  * Modal-Bottom-Sheet mit den Aktionen eines Rezepts (vorher einzelne Icons in
- * der Listenzeile): Bearbeiten, Duplizieren, Bewerten, QR-Übertragung, Löschen.
+ * der Listenzeile): Bearbeiten, Duplizieren, Bewerten, QR-Übertragung,
+ * Senden per Bluetooth, Löschen.
  */
 @Composable
 private fun RecipeActionsSheet(
@@ -397,6 +410,7 @@ private fun RecipeActionsSheet(
     onDuplicate: () -> Unit,
     onRate: () -> Unit,
     onShowQr: () -> Unit,
+    onSendBluetooth: () -> Unit,
     onDelete: () -> Unit,
 ) {
     ActionsSheet(
@@ -426,6 +440,12 @@ private fun RecipeActionsSheet(
             label = stringResource(R.string.action_show_qr),
             tint = BrandBlue,
             onClick = onShowQr,
+        )
+        SheetAction(
+            icon = painterResource(R.drawable.ic_bluetooth),
+            label = stringResource(R.string.action_send_bluetooth),
+            tint = BrandBlue,
+            onClick = onSendBluetooth,
         )
         SheetAction(
             icon = painterResource(R.drawable.ic_delete),

@@ -3,6 +3,8 @@ package de.drazil.foodio.di
 import android.content.Context
 import de.drazil.foodio.data.ObjectBox
 import de.drazil.foodio.data.backup.RecipeBackupManager
+import de.drazil.foodio.data.backup.ShoppingShareManager
+import de.drazil.foodio.data.bluetooth.BluetoothTransfer
 import de.drazil.foodio.data.prefs.SettingsStore
 import de.drazil.foodio.data.remote.AppUpdateChecker
 import de.drazil.foodio.data.remote.BellaCucinaSource
@@ -52,6 +54,14 @@ object ServiceLocator {
 
     val recipeBackupManager: RecipeBackupManager by lazy {
         RecipeBackupManager(recipeRepository)
+    }
+
+    val shoppingShareManager: ShoppingShareManager by lazy {
+        ShoppingShareManager(shoppingRepository)
+    }
+
+    val bluetoothTransfer: BluetoothTransfer by lazy {
+        BluetoothTransfer(appContext)
     }
 
     val pantryRepository: PantryRepository by lazy {

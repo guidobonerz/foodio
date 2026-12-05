@@ -122,6 +122,54 @@ fun ItemEditScreen(
     val shopOptions: List<Shop?> = remember(shops) { listOf<Shop?>(null) + shops }
     val selectedShop: Shop? = shops.find { it.id == selectedShopId }
 
+    // Beim Anlegen eines Einkaufsartikels sitzt der Speichern-Button oben –
+    // so bleibt er auch bei offener Tastatur ohne Scrollen erreichbar.
+    val saveOnTop = isNew && !isPantry
+    val saveButton: @Composable (Modifier) -> Unit = { buttonModifier ->
+        PrimaryButton(
+            text = stringResource(R.string.action_save),
+            onClick = {
+                val qty = quantity.toDoubleOrNull() ?: 1.0
+                val content = if (showContent) contentQuantity.toDoubleOrNull()?.takeIf { it > 0 } else null
+                if (isPantry) {
+                    pantryViewModel.saveItem(
+                        itemId, name, qty, unit.name, conditions,
+                        shopId = selectedShopId,
+                        contentQuantity = content,
+                        contentUnitName = content?.let { contentUnit.name },
+                        isNonFood = isNonFood,
+                    )
+                } else {
+                    shoppingViewModel.saveItem(
+                        itemId, name, qty, unit.name, selectedShopId, conditions,
+                        contentQuantity = content,
+                        contentUnitName = content?.let { contentUnit.name },
+                        isNonFood = isNonFood,
+                    )
+                }
+                onDone()
+            },
+            enabled = canSave,
+            icon = painterResource(R.drawable.ic_check),
+            modifier = buttonModifier,
+        )
+    }
+
+    // Non-Food-Checkbox samt Beschriftung; sitzt beim Anlegen eines
+    // Einkaufsartikels oben neben dem Speichern-Button, sonst unten.
+    val nonFoodToggle: @Composable (Modifier) -> Unit = { toggleModifier ->
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = toggleModifier.clickable { isNonFood = !isNonFood },
+        ) {
+            FoodioCheckbox(
+                checked = isNonFood,
+                onCheckedChange = { isNonFood = it },
+            )
+            Text(stringResource(R.string.field_non_food))
+        }
+    }
+
     FoodioScaffold(
         title = stringResource(
             when {
@@ -143,6 +191,15 @@ fun ItemEditScreen(
                 .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(Dimens.FieldGap),
         ) {
+            if (saveOnTop) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(Dimens.SmallGap),
+                ) {
+                    saveButton(Modifier.weight(1f))
+                    nonFoodToggle(Modifier)
+                }
+            }
             AutocompleteField(
                 value = name,
                 onValueChange = { name = it },
@@ -233,45 +290,10 @@ fun ItemEditScreen(
                 selected = conditions,
                 onToggle = { c -> conditions = if (c in conditions) conditions - c else conditions + c },
             )
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { isNonFood = !isNonFood },
-            ) {
-                FoodioCheckbox(
-                    checked = isNonFood,
-                    onCheckedChange = { isNonFood = it },
-                )
-                Text(stringResource(R.string.field_non_food))
+            if (!saveOnTop) {
+                nonFoodToggle(Modifier.fillMaxWidth())
+                saveButton(Modifier.padding(top = Dimens.SmallGap))
             }
-            PrimaryButton(
-                text = stringResource(R.string.action_save),
-                onClick = {
-                    val qty = quantity.toDoubleOrNull() ?: 1.0
-                    val content = if (showContent) contentQuantity.toDoubleOrNull()?.takeIf { it > 0 } else null
-                    if (isPantry) {
-                        pantryViewModel.saveItem(
-                            itemId, name, qty, unit.name, conditions,
-                            shopId = selectedShopId,
-                            contentQuantity = content,
-                            contentUnitName = content?.let { contentUnit.name },
-                            isNonFood = isNonFood,
-                        )
-                    } else {
-                        shoppingViewModel.saveItem(
-                            itemId, name, qty, unit.name, selectedShopId, conditions,
-                            contentQuantity = content,
-                            contentUnitName = content?.let { contentUnit.name },
-                            isNonFood = isNonFood,
-                        )
-                    }
-                    onDone()
-                },
-                enabled = canSave,
-                icon = painterResource(R.drawable.ic_check),
-                modifier = Modifier.padding(top = Dimens.SmallGap),
-            )
         }
     }
 

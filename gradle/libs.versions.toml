@@ -1,5 +1,5 @@
 [versions]
-agp = "9.3.1"
+agp = "9.5.3"
 kotlin = "2.2.10"
 objectbox = "5.4.2"   # 5.x liefert 16-KB-Page-Size-ausgerichtete native Libs (Android 15+/16)
 

@@ -9,6 +9,12 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
+    <!-- Für das Teilen von Rezepten und Einkaufsliste per Bluetooth (nur
+         zwischen gekoppelten Geräten, daher ohne Scan-Berechtigung).
+         Bluetooth ist optional. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+
     <application
         android:name=".FoodioApp"
         android:allowBackup="true"

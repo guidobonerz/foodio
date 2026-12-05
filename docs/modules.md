@@ -90,6 +90,25 @@ Vereint Einkaufsliste und Vorrat unter einem Dach, getrennt über zwei Tabs.
   Non-Food ist. Das Sheet zeigt die Einordnung an; der übernommene Eintrag
   landet damit im Non-Food-Abschnitt (im Bearbeiten-Panel korrigierbar).
 
+## Teilen per Bluetooth
+
+- Rezepte und die Einkaufsliste lassen sich direkt zwischen zwei Geräten mit
+  Foodio übertragen (klassisches Bluetooth/RFCOMM, ohne Internet).
+- **Senden:** einzelnes Rezept über das Aktions-Menü der Rezeptliste („Per
+  Bluetooth senden"); die offene Einkaufsliste über das Bluetooth-Symbol in
+  der Top-Bar des Einkauf-Tabs. Ein Sheet listet die gekoppelten Geräte, ein
+  Tipp sendet.
+- **Empfangen:** app-weit über „Per Bluetooth empfangen" im Überlaufmenü. Das
+  Sheet lauscht, solange es offen ist, und importiert, was ankommt – Rezepte
+  in die Sammlung, Artikel auf die Einkaufsliste.
+- Import ist immer ein **Merge**: Rezepte mit gleichem Titel bzw. offene
+  Artikel mit gleichem Namen und gleicher Einheit werden als Duplikat
+  übersprungen. Shops wandern über den Namen mit (wiederverwendet oder neu
+  angelegt); Bilder werden nicht übertragen.
+- Nur zwischen **gekoppelten** Geräten (Koppeln in den System-Einstellungen);
+  dadurch genügt die Berechtigung `BLUETOOTH_CONNECT`, eine Gerätesuche gibt
+  es nicht.
+
 ## Rezepte-Modul
 
 - Rezepte mit Titel, Portionen, Schwierigkeit, Zubereitungszeit, Bewertung,
@@ -112,8 +131,8 @@ Vereint Einkaufsliste und Vorrat unter einem Dach, getrennt über zwei Tabs.
   Vorrat-Eintrag gleichen Namens einen Shop hinterlegt, wird er als
   bevorzugter Shop übernommen – die Artikel landen damit gruppiert in der
   Einkaufsliste.
-- Export/Import als JSON, Übertragung einzelner Rezepte per QR-Code, Drucken
-  als PDF.
+- Export/Import als JSON, Übertragung einzelner Rezepte per QR-Code oder
+  Bluetooth, Drucken als PDF.
 
 ## Kochportal-Modul
 

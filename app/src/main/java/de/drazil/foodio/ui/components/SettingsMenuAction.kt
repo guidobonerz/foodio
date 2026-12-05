@@ -17,6 +17,7 @@ import de.drazil.foodio.R
 import de.drazil.foodio.ui.settings.AboutSheet
 import de.drazil.foodio.ui.settings.LanguageSheet
 import de.drazil.foodio.ui.settings.SettingsSheet
+import de.drazil.foodio.ui.share.BluetoothReceiveSheet
 
 /**
  * Drei-Punkte-Überlaufmenü oben rechts in der Top-Bar der Hauptscreens –
@@ -24,7 +25,9 @@ import de.drazil.foodio.ui.settings.SettingsSheet
  * öffnet das [SettingsSheet] als Popup über dem aktuellen Screen (kein
  * Navigationsziel); darunter wählt „Sprache" die App-Sprache im
  * [LanguageSheet], und „Über Foodio" öffnet das [AboutSheet] (Logo,
- * Version, Update-Prüfung) – beide ebenfalls als Bottom-Sheet. Als **letzte** Aktion in
+ * Version, Update-Prüfung) – beide ebenfalls als Bottom-Sheet. Ganz unten
+ * öffnet „Per Bluetooth empfangen" das [BluetoothReceiveSheet] (app-weiter
+ * Empfang geteilter Rezepte/Einkaufslisten). Als **letzte** Aktion in
  * `FoodioScaffold(actions = …)` einhängen, damit es ganz rechts sitzt.
  */
 @Composable
@@ -33,6 +36,7 @@ fun SettingsMenuAction() {
     var showSettings by remember { mutableStateOf(false) }
     var showLanguage by remember { mutableStateOf(false) }
     var showAbout by remember { mutableStateOf(false) }
+    var showBluetoothReceive by remember { mutableStateOf(false) }
 
     // Box als Anker: das Menü klappt direkt unter dem Icon auf.
     Box {
@@ -73,7 +77,21 @@ fun SettingsMenuAction() {
                     showAbout = true
                 },
             )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.action_receive_bluetooth)) },
+                leadingIcon = {
+                    Icon(painterResource(R.drawable.ic_bluetooth), contentDescription = null)
+                },
+                onClick = {
+                    expanded = false
+                    showBluetoothReceive = true
+                },
+            )
         }
+    }
+
+    if (showBluetoothReceive) {
+        BluetoothReceiveSheet(onDismiss = { showBluetoothReceive = false })
     }
 
     if (showSettings) {

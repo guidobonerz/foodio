@@ -38,6 +38,13 @@ class ShoppingRepository(store: BoxStore) {
 
     fun getItem(id: Long): ShoppingItem? = itemBox.get(id)
 
+    /** Noch nicht abgehakte Artikel (z. B. zum Teilen der Einkaufsliste). */
+    fun getOpenItems(): List<ShoppingItem> =
+        itemBox.query(ShoppingItem_.isDone.equal(false))
+            .order(ShoppingItem_.createdAt)
+            .build()
+            .use { it.find() }
+
     fun getShops(): List<Shop> = shopBox.all
 
     // --- Schreiben: Artikel --------------------------------------------------

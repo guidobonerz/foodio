@@ -38,7 +38,7 @@
     <string name="field_alternatives">Alternativen</string>
     <string name="field_alternatives_hint">Alternative Zutaten durch Komma trennen (z. B. Margarine, Pflanzenöl). Die Zutat gilt beim Übernehmen auch als vorhanden, wenn der Vorrat eine Alternative führt.</string>
     <string name="recipe_alternatives_label">oder: %1$s</string>
-    <string name="field_non_food">Non-Food-Artikel (z. B. Spülmittel)</string>
+    <string name="field_non_food">Non-Food-Artikel</string>
     <string name="field_shop">Shop</string>
     <string name="field_new_shop">Neuer Shop</string>
     <string name="shop_none">Kein Shop</string>
@@ -302,4 +302,28 @@
     <string name="condition_pickled">eingelegt</string>
     <string name="condition_large">gross</string>
     <string name="condition_small">klein</string>
+
+    <!-- Teilen per Bluetooth -->
+    <string name="action_send_bluetooth">Per Bluetooth senden</string>
+    <string name="action_receive_bluetooth">Per Bluetooth empfangen</string>
+    <string name="action_share_list_bluetooth">Einkaufsliste per Bluetooth senden</string>
+    <string name="bt_shopping_list">Einkaufsliste</string>
+    <string name="bt_unsupported">Dieses Gerät hat kein Bluetooth.</string>
+    <string name="bt_permission_needed">Zum Teilen per Bluetooth braucht Foodio die Berechtigung „Geräte in der Nähe“.</string>
+    <string name="bt_action_grant">Berechtigung erteilen</string>
+    <string name="bt_disabled">Bluetooth ist ausgeschaltet.</string>
+    <string name="bt_action_enable">Bluetooth einschalten</string>
+    <string name="bt_send_hint">Auf dem anderen Gerät im Menü „Per Bluetooth empfangen“ öffnen, dann hier das Gerät antippen.</string>
+    <string name="bt_no_devices">Keine gekoppelten Geräte. Kopple das andere Gerät zuerst in den Bluetooth-Einstellungen.</string>
+    <string name="bt_action_settings">Bluetooth-Einstellungen</string>
+    <string name="bt_sending">Sende an %1$s …</string>
+    <string name="bt_sent">Gesendet.</string>
+    <string name="bt_receiving">Warte auf Daten … Auf dem anderen Gerät „Per Bluetooth senden“ wählen und dieses Gerät antippen. Beide Geräte müssen gekoppelt sein.</string>
+    <string name="bt_received_recipes">Rezepte: %1$d importiert, %2$d Duplikate übersprungen</string>
+    <string name="bt_received_items">Einkaufsliste: %1$d Artikel hinzugefügt, %2$d bereits vorhanden</string>
+    <string name="bt_received_nothing">Die Übertragung enthielt keine Daten.</string>
+    <string name="bt_error_nothing_to_send">Es gibt nichts zu senden.</string>
+    <string name="bt_error_connection">Verbindung fehlgeschlagen. Ist auf dem anderen Gerät „Per Bluetooth empfangen“ geöffnet, und sind beide Geräte gekoppelt?</string>
+    <string name="bt_error_invalid">Die empfangenen Daten konnten nicht gelesen werden.</string>
+    <string name="bt_action_retry">Erneut versuchen</string>
 </resources>

@@ -28,6 +28,8 @@ import de.drazil.foodio.ui.components.SettingsMenuAction
 import de.drazil.foodio.ui.components.rememberSnackbarHostState
 import de.drazil.foodio.ui.pantry.PantryTab
 import de.drazil.foodio.ui.pantry.PantryViewModel
+import de.drazil.foodio.ui.share.BluetoothSendSheet
+import de.drazil.foodio.ui.share.ShareContent
 import de.drazil.foodio.ui.shopping.ShoppingTab
 import de.drazil.foodio.ui.shopping.ShoppingViewModel
 import de.drazil.foodio.ui.theme.BrandRed
@@ -55,11 +57,21 @@ fun GoodsScreen(
     val pantryItems by pantryViewModel.items.collectAsStateWithLifecycle()
     val snackbar = rememberSnackbarHostState()
     var confirmClear by remember { mutableStateOf(false) }
+    var showBluetoothSend by remember { mutableStateOf(false) }
 
     FoodioScaffold(
         title = stringResource(R.string.goods_title),
         snackbarHostState = snackbar,
         actions = {
+            // Offene Einkaufsliste per Bluetooth an ein anderes Gerät senden.
+            if (selectedTab == TAB_SHOPPING && shoppingState.openItems.isNotEmpty()) {
+                IconButton(onClick = { showBluetoothSend = true }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_bluetooth),
+                        contentDescription = stringResource(R.string.action_share_list_bluetooth),
+                    )
+                }
+            }
             if (selectedTab == TAB_SHOPPING && shoppingState.doneItems.isNotEmpty()) {
                 IconButton(onClick = { confirmClear = true }) {
                     Icon(
@@ -115,6 +127,13 @@ fun GoodsScreen(
                 )
             }
         }
+    }
+
+    if (showBluetoothSend) {
+        BluetoothSendSheet(
+            content = ShareContent.ShoppingList,
+            onDismiss = { showBluetoothSend = false },
+        )
     }
 
     if (confirmClear) {
