@@ -11,8 +11,10 @@
 
     <!-- Für das Teilen von Rezepten und Einkaufsliste per Bluetooth (nur
          zwischen gekoppelten Geräten, daher ohne Scan-Berechtigung).
+         BLUETOOTH_ADVERTISE nur, um das Gerät zum Koppeln sichtbar zu machen.
          Bluetooth ist optional. -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
 
     <application

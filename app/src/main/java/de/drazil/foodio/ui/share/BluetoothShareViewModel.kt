@@ -1,5 +1,6 @@
 package de.drazil.foodio.ui.share
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
@@ -9,6 +10,8 @@ import de.drazil.foodio.data.backup.RecipeBackupManager
 import de.drazil.foodio.data.backup.ShoppingShareManager
 import de.drazil.foodio.data.bluetooth.BluetoothPeer
 import de.drazil.foodio.data.bluetooth.BluetoothTransfer
+import de.drazil.foodio.data.bluetooth.InvalidTransferException
+import de.drazil.foodio.data.bluetooth.PeerUnreachableException
 import de.drazil.foodio.di.ServiceLocator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -24,8 +27,12 @@ sealed interface ShareContent {
     data object ShoppingList : ShareContent
 }
 
-/** Warum eine Übertragung scheiterte. */
-enum class ShareError { NOTHING_TO_SEND, CONNECTION, INVALID_DATA }
+/**
+ * Warum eine Übertragung scheiterte: nichts zu senden, Zielgerät nicht
+ * erreichbar (lauscht nicht / außer Reichweite), Verbindung mittendrin
+ * abgebrochen oder unlesbare Daten.
+ */
+enum class ShareError { NOTHING_TO_SEND, UNREACHABLE, CONNECTION, INVALID_DATA }
 
 sealed interface BluetoothShareState {
     data object Idle : BluetoothShareState
@@ -79,7 +86,10 @@ class BluetoothShareViewModel(
             } catch (e: Exception) {
                 // Beim Abbruch (Sheet geschlossen) keinen Fehler melden.
                 ensureActive()
-                BluetoothShareState.Failed(ShareError.CONNECTION)
+                Log.w(TAG, "Bluetooth send failed", e)
+                BluetoothShareState.Failed(
+                    if (e is PeerUnreachableException) ShareError.UNREACHABLE else ShareError.CONNECTION,
+                )
             }
         }
     }
@@ -93,7 +103,10 @@ class BluetoothShareViewModel(
                 transfer.receive()
             } catch (e: Exception) {
                 ensureActive()
-                _state.value = BluetoothShareState.Failed(ShareError.CONNECTION)
+                Log.w(TAG, "Bluetooth receive failed", e)
+                _state.value = BluetoothShareState.Failed(
+                    if (e is InvalidTransferException) ShareError.INVALID_DATA else ShareError.CONNECTION,
+                )
                 return@launch
             }
             _state.value = try {
@@ -105,6 +118,7 @@ class BluetoothShareViewModel(
                 }
             } catch (e: Exception) {
                 ensureActive()
+                Log.w(TAG, "Bluetooth import failed", e)
                 BluetoothShareState.Failed(ShareError.INVALID_DATA)
             }
         }
@@ -118,6 +132,8 @@ class BluetoothShareViewModel(
     }
 
     companion object {
+        private const val TAG = "BluetoothShare"
+
         val Factory = viewModelFactory {
             initializer {
                 BluetoothShareViewModel(

@@ -314,7 +314,7 @@
     <string name="bt_disabled">Bluetooth ist ausgeschaltet.</string>
     <string name="bt_action_enable">Bluetooth einschalten</string>
     <string name="bt_send_hint">Auf dem anderen Gerät im Menü „Per Bluetooth empfangen“ öffnen, dann hier das Gerät antippen.</string>
-    <string name="bt_no_devices">Keine gekoppelten Geräte. Kopple das andere Gerät zuerst in den Bluetooth-Einstellungen.</string>
+    <string name="bt_no_devices">Kein gekoppeltes Smartphone oder Tablet. Öffne auf dem anderen Gerät „Per Bluetooth empfangen“ und tippe dort auf „Dieses Gerät sichtbar machen“, dann kopple es hier in den Bluetooth-Einstellungen.</string>
     <string name="bt_action_settings">Bluetooth-Einstellungen</string>
     <string name="bt_sending">Sende an %1$s …</string>
     <string name="bt_sent">Gesendet.</string>
@@ -323,7 +323,11 @@
     <string name="bt_received_items">Einkaufsliste: %1$d Artikel hinzugefügt, %2$d bereits vorhanden</string>
     <string name="bt_received_nothing">Die Übertragung enthielt keine Daten.</string>
     <string name="bt_error_nothing_to_send">Es gibt nichts zu senden.</string>
-    <string name="bt_error_connection">Verbindung fehlgeschlagen. Ist auf dem anderen Gerät „Per Bluetooth empfangen“ geöffnet, und sind beide Geräte gekoppelt?</string>
+    <string name="bt_visible_hint">Noch nicht gekoppelt? Mach dieses Gerät sichtbar und kopple es auf dem anderen Gerät in den Bluetooth-Einstellungen.</string>
+    <string name="bt_visible_now">Dieses Gerät ist jetzt für 2 Minuten sichtbar. Kopple es auf dem anderen Gerät in den Bluetooth-Einstellungen.</string>
+    <string name="bt_action_make_visible">Dieses Gerät sichtbar machen</string>
+    <string name="bt_error_unreachable">Das andere Gerät ist nicht erreichbar. Ist dort „Per Bluetooth empfangen“ geöffnet, Bluetooth eingeschaltet und das Gerät in der Nähe?</string>
+    <string name="bt_error_connection">Die Übertragung wurde unterbrochen. Bitte auf beiden Geräten erneut versuchen.</string>
     <string name="bt_error_invalid">Die empfangenen Daten konnten nicht gelesen werden.</string>
     <string name="bt_action_retry">Erneut versuchen</string>
     <!-- Einkaufsliste per QR-Code -->

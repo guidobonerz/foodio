@@ -3,6 +3,8 @@ package de.drazil.foodio.data.bluetooth
 import android.Manifest
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothClass
+import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.content.Context
 import android.content.pm.PackageManager
@@ -20,6 +22,12 @@ import java.util.UUID
 
 /** Ein gekoppeltes Bluetooth-Gerät (Anzeigename + MAC-Adresse). */
 data class BluetoothPeer(val name: String, val address: String)
+
+/** Das Zielgerät ist nicht erreichbar oder lauscht nicht (Verbindungsaufbau scheiterte). */
+class PeerUnreachableException(cause: Throwable) : IOException("Peer not reachable", cause)
+
+/** Die Gegenseite hat etwas anderes als eine Foodio-Übertragung geschickt. */
+class InvalidTransferException(message: String) : IOException(message)
 
 /**
  * Überträgt einen Text (das Teilen-JSON) direkt zwischen zwei Foodio-Geräten
@@ -48,11 +56,16 @@ class BluetoothTransfer(context: Context) {
         appContext.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) ==
             PackageManager.PERMISSION_GRANTED
 
-    /** Gekoppelte Geräte, alphabetisch; leer ohne Berechtigung/Bluetooth. */
+    /**
+     * Gekoppelte Smartphones/Tablets, alphabetisch; leer ohne
+     * Berechtigung/Bluetooth. Lautsprecher, Drucker & Co. werden ausgeblendet –
+     * auf ihnen läuft kein Foodio, ein Sendeversuch scheitert nur.
+     */
     @SuppressLint("MissingPermission")
     fun pairedDevices(): List<BluetoothPeer> {
         if (!hasPermission()) return emptyList()
         return adapter?.bondedDevices.orEmpty()
+            .filter { it.isPhoneLike() }
             .map { BluetoothPeer(name = it.name?.takeIf(String::isNotBlank) ?: it.address, address = it.address) }
             .sortedBy { it.name.lowercase() }
     }
@@ -67,7 +80,11 @@ class BluetoothTransfer(context: Context) {
             .createRfcommSocketToServiceRecord(SERVICE_UUID)
         closingOnCancel(socket) {
             socket.use {
-                it.connect()
+                try {
+                    it.connect()
+                } catch (e: IOException) {
+                    throw PeerUnreachableException(e)
+                }
                 val bytes = payload.toByteArray()
                 DataOutputStream(it.outputStream).apply {
                     writeInt(MAGIC)
@@ -95,9 +112,9 @@ class BluetoothTransfer(context: Context) {
                 val socket = closer.add(server.accept())
                 server.close()
                 val input = DataInputStream(socket.inputStream)
-                if (input.readInt() != MAGIC) throw IOException("Not a Foodio transfer")
+                if (input.readInt() != MAGIC) throw InvalidTransferException("Not a Foodio transfer")
                 val size = input.readInt()
-                if (size !in 1..MAX_PAYLOAD_BYTES) throw IOException("Invalid payload size $size")
+                if (size !in 1..MAX_PAYLOAD_BYTES) throw InvalidTransferException("Invalid payload size $size")
                 val bytes = ByteArray(size)
                 input.readFully(bytes)
                 socket.outputStream.apply {
@@ -110,6 +127,16 @@ class BluetoothTransfer(context: Context) {
                 bytes.decodeToString()
             }
         }
+    }
+
+    /**
+     * Smartphone oder Tablet? Telefone melden die Geräteklasse „Phone",
+     * Tablets meist „Computer"; reine LE-Geräte haben keine Klasse.
+     */
+    @SuppressLint("MissingPermission")
+    private fun BluetoothDevice.isPhoneLike(): Boolean = when (bluetoothClass?.majorDeviceClass) {
+        BluetoothClass.Device.Major.PHONE, BluetoothClass.Device.Major.COMPUTER -> true
+        else -> false
     }
 
     private fun requireAdapter(): BluetoothAdapter {

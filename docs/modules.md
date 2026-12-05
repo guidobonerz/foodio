@@ -106,18 +106,24 @@ Vereint Einkaufsliste und Vorrat unter einem Dach, getrennt über zwei Tabs.
 - **Senden:** einzelnes Rezept über das Bluetooth-Symbol in der Top-Bar der
   Rezept-Detailansicht oder über das Aktions-Menü der Rezeptliste („Per
   Bluetooth senden"); die offene Einkaufsliste über das Bluetooth-Symbol in
-  der Top-Bar des Einkauf-Tabs. Ein Sheet listet die gekoppelten Geräte, ein
-  Tipp sendet.
+  der Top-Bar des Einkauf-Tabs. Ein Sheet listet die gekoppelten
+  Smartphones/Tablets (andere Geräte wie Lautsprecher oder Drucker werden
+  über die Bluetooth-Geräteklasse ausgeblendet), ein Tipp sendet.
 - **Empfangen:** app-weit über „Per Bluetooth empfangen" im Überlaufmenü. Das
   Sheet lauscht, solange es offen ist, und importiert, was ankommt – Rezepte
-  in die Sammlung, Artikel auf die Einkaufsliste.
+  in die Sammlung, Artikel auf die Einkaufsliste. Über „Dieses Gerät sichtbar
+  machen" wird das Gerät für 2 Minuten auffindbar, damit das andere es in den
+  Bluetooth-Einstellungen koppeln kann.
+- Fehlermeldungen unterscheiden: Zielgerät nicht erreichbar (lauscht nicht /
+  außer Reichweite), Übertragung unterbrochen, Daten unlesbar.
 - Import ist immer ein **Merge**: Rezepte mit gleichem Titel bzw. offene
   Artikel mit gleichem Namen und gleicher Einheit werden als Duplikat
   übersprungen. Shops wandern über den Namen mit (wiederverwendet oder neu
   angelegt); Bilder werden nicht übertragen.
 - Nur zwischen **gekoppelten** Geräten (Koppeln in den System-Einstellungen);
-  dadurch genügt die Berechtigung `BLUETOOTH_CONNECT`, eine Gerätesuche gibt
-  es nicht.
+  eine Gerätesuche gibt es nicht. Nötig sind die Berechtigungen
+  `BLUETOOTH_CONNECT` und – nur für das Sichtbar-Machen – `BLUETOOTH_ADVERTISE`
+  (beide „Geräte in der Nähe").
 
 ## Rezepte-Modul
 

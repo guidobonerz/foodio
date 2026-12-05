@@ -1,6 +1,7 @@
 package de.drazil.foodio.ui.share
 
 import android.Manifest
+import android.app.Activity
 import android.bluetooth.BluetoothAdapter
 import android.content.Intent
 import android.provider.Settings
@@ -49,7 +50,7 @@ import de.drazil.foodio.ui.theme.Dimens
 
 /**
  * Bottom-Sheet zum Senden eines Rezepts oder der Einkaufsliste per Bluetooth:
- * listet die gekoppelten Geräte, ein Tipp sendet. Das Zielgerät muss dafür
+ * listet die gekoppelten Smartphones/Tablets, ein Tipp sendet. Das Zielgerät muss dafür
  * das [BluetoothReceiveSheet] geöffnet haben.
  */
 @Composable
@@ -105,6 +106,24 @@ fun BluetoothReceiveSheet(
     viewModel: BluetoothShareViewModel = viewModel(factory = BluetoothShareViewModel.Factory),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // Sichtbar machen, damit das andere Gerät dieses beim Koppeln findet –
+    // ohne dass hier die Bluetooth-Einstellungen offen sein müssen.
+    var visible by remember { mutableStateOf(false) }
+    val discoverableLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        visible = result.resultCode != Activity.RESULT_CANCELED
+    }
+    val advertiseLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { ok ->
+        if (ok) {
+            discoverableLauncher.launch(
+                Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
+                    .putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, DISCOVERABLE_SECONDS),
+            )
+        }
+    }
     BluetoothSheet(
         title = stringResource(R.string.action_receive_bluetooth),
         subtitle = null,
@@ -131,7 +150,16 @@ fun BluetoothReceiveSheet(
                 Message(errorText(s.error))
                 TextButton(onClick = viewModel::receive) { Text(stringResource(R.string.bt_action_retry)) }
             }
-            else -> Progress(stringResource(R.string.bt_receiving))
+            else -> {
+                Progress(stringResource(R.string.bt_receiving))
+                Hint(stringResource(if (visible) R.string.bt_visible_now else R.string.bt_visible_hint))
+                TextButton(
+                    onClick = { advertiseLauncher.launch(Manifest.permission.BLUETOOTH_ADVERTISE) },
+                    modifier = Modifier.padding(horizontal = Dimens.SmallGap),
+                ) {
+                    Text(stringResource(R.string.bt_action_make_visible))
+                }
+            }
         }
     }
 }
@@ -235,10 +263,14 @@ private fun BluetoothSheet(
     }
 }
 
+/** Wie lange das Gerät nach „Sichtbar machen" für andere auffindbar bleibt. */
+private const val DISCOVERABLE_SECONDS = 120
+
 @Composable
 private fun errorText(error: ShareError): String = stringResource(
     when (error) {
         ShareError.NOTHING_TO_SEND -> R.string.bt_error_nothing_to_send
+        ShareError.UNREACHABLE -> R.string.bt_error_unreachable
         ShareError.CONNECTION -> R.string.bt_error_connection
         ShareError.INVALID_DATA -> R.string.bt_error_invalid
     },
