@@ -37,6 +37,14 @@ Vereint Einkaufsliste und Vorrat unter einem Dach, getrennt über zwei Tabs.
 - **Nur im Einkauf-Tab wird die Liste nach Shop gruppiert**: Artikel ohne Shop
   zuerst, dann je Shop ein Abschnitt mit Kopfzeile.
 
+**Sortieren**
+- Das Sortier-Symbol in der Top-Bar schaltet den Sortiermodus ein und aus.
+  Darin zeigt jede offene Zeile einen Ziehgriff (statt des Aktions-Menüs).
+- Verschoben wird **innerhalb eines Abschnitts** (Shop, Lebensmittel bzw.
+  Non-Food); Shop und Non-Food ändert man im Bearbeiten-Panel.
+- Die Reihenfolge bleibt gespeichert, auch außerhalb des Sortiermodus. Neue
+  Artikel stehen oben in ihrem Abschnitt.
+
 **Non-Food**
 - Artikel und Vorrat-Einträge können als **Non-Food** markiert werden (z. B.
   Spülmittel) – Checkbox im gemeinsamen Bearbeiten-Panel.

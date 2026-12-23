@@ -29,7 +29,7 @@
     },
     {
       "id": "2:3201183153406597669",
-      "lastPropertyId": "12:2918045722871881114",
+      "lastPropertyId": "13:2485968068183503880",
       "name": "ShoppingItem",
       "properties": [
         {
@@ -95,6 +95,11 @@
           "id": "12:2918045722871881114",
           "name": "isNonFood",
           "type": 1
+        },
+        {
+          "id": "13:2485968068183503880",
+          "name": "sortOrder",
+          "type": 5
         }
       ],
       "relations": []

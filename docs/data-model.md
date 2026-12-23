@@ -15,6 +15,7 @@ data class ShoppingItem(
     var contentQuantity: Double? = null,            // Inhalt eines Gebindes …
     var contentUnit: String? = null,                // … in dieser Maßeinheit
     var isNonFood: Boolean = false,                 // Non-Food (eigener Listen-Abschnitt)
+    var sortOrder: Int = 0,                         // manuelle Reihenfolge (0 = nicht einsortiert)
     var createdAt: Long = System.currentTimeMillis()
 ) {
     lateinit var shop: ToOne<Shop>                   // optionale Shop-Zuordnung

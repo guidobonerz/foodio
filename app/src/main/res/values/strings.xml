@@ -5,6 +5,8 @@
     <!-- Aktionen -->
     <string name="action_add_item">Artikel hinzufügen</string>
     <string name="action_clear_done">Erledigte entfernen</string>
+    <string name="action_sort_list">Liste sortieren</string>
+    <string name="action_drag_item">Zum Verschieben ziehen</string>
     <string name="action_delete">Löschen</string>
     <string name="action_back">Zurück</string>
     <string name="action_save">Speichern</string>

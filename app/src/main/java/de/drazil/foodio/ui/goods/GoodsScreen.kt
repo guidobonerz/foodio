@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
@@ -79,6 +80,8 @@ fun GoodsScreen(
     val shoppingState by shoppingViewModel.uiState.collectAsStateWithLifecycle()
     val pantryItems by pantryViewModel.items.collectAsStateWithLifecycle()
     val snackbar = rememberSnackbarHostState()
+    // Sortiermodus des Einkauf-Tabs: blendet die Ziehgriffe ein.
+    var sortMode by rememberSaveable { mutableStateOf(false) }
     var confirmClear by remember { mutableStateOf(false) }
     var showBluetoothSend by remember { mutableStateOf(false) }
     var showQr by remember { mutableStateOf(false) }
@@ -104,6 +107,16 @@ fun GoodsScreen(
         title = stringResource(R.string.goods_title),
         snackbarHostState = snackbar,
         actions = {
+            // Sortieren per Drag-and-drop ein-/ausschalten. Im Sortiermodus immer
+            // sichtbar, damit er sich auch bei geschrumpfter Liste beenden lässt.
+            if (selectedTab == TAB_SHOPPING && (sortMode || shoppingState.openItems.size > 1)) {
+                IconToggleButton(checked = sortMode, onCheckedChange = { sortMode = it }) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_swap_vert),
+                        contentDescription = stringResource(R.string.action_sort_list),
+                    )
+                }
+            }
             // Offene Einkaufsliste per Bluetooth an ein anderes Gerät senden.
             if (selectedTab == TAB_SHOPPING && shoppingState.openItems.isNotEmpty()) {
                 IconButton(onClick = { showBluetoothSend = true }) {
@@ -175,6 +188,7 @@ fun GoodsScreen(
                 TAB_SHOPPING -> ShoppingTab(
                     viewModel = shoppingViewModel,
                     onEditItem = onEditItem,
+                    sortMode = sortMode,
                     modifier = Modifier.fillMaxSize(),
                 )
                 else -> PantryTab(

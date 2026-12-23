@@ -32,6 +32,11 @@ data class ShoppingItem(
     var contentUnit: String? = null,
     /** Non-Food-Artikel (z. B. Spülmittel) – wird in der Liste separat gruppiert. */
     var isNonFood: Boolean = false,
+    /**
+     * Manuelle Reihenfolge innerhalb des Listen-Abschnitts (ab 1, per Drag-and-drop
+     * vergeben). 0 = noch nicht einsortiert; solche Artikel stehen oben, neueste zuerst.
+     */
+    var sortOrder: Int = 0,
     var createdAt: Long = System.currentTimeMillis()
 ) {
     /** Optionale Shop-Zuordnung. Wird von ObjectBox verwaltet. */

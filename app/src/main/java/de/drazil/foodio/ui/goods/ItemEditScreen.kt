@@ -122,9 +122,10 @@ fun ItemEditScreen(
     val shopOptions: List<Shop?> = remember(shops) { listOf<Shop?>(null) + shops }
     val selectedShop: Shop? = shops.find { it.id == selectedShopId }
 
-    // Beim Anlegen eines Einkaufsartikels sitzt der Speichern-Button oben –
-    // so bleibt er auch bei offener Tastatur ohne Scrollen erreichbar.
-    val saveOnTop = isNew && !isPantry
+    // Im Einkauf sitzt der Speichern-Button oben (beim Anlegen wie beim
+    // Bearbeiten) – so bleibt er auch bei offener Tastatur ohne Scrollen
+    // erreichbar.
+    val saveOnTop = !isPantry
     val saveButton: @Composable (Modifier) -> Unit = { buttonModifier ->
         PrimaryButton(
             text = stringResource(R.string.action_save),
@@ -155,8 +156,8 @@ fun ItemEditScreen(
         )
     }
 
-    // Non-Food-Checkbox samt Beschriftung; sitzt beim Anlegen eines
-    // Einkaufsartikels oben neben dem Speichern-Button, sonst unten.
+    // Non-Food-Checkbox samt Beschriftung; sitzt im Einkauf oben
+    // neben dem Speichern-Button, im Vorrat unten.
     val nonFoodToggle: @Composable (Modifier) -> Unit = { toggleModifier ->
         Row(
             verticalAlignment = Alignment.CenterVertically,

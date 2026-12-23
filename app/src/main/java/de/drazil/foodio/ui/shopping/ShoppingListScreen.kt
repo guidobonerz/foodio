@@ -10,12 +10,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,22 +48,40 @@ import de.drazil.foodio.ui.components.SheetAction
 import de.drazil.foodio.ui.theme.BrandBlue
 import de.drazil.foodio.ui.theme.BrandRed
 import de.drazil.foodio.ui.theme.Dimens
+import sh.calvin.reorderable.ReorderableItem
+import sh.calvin.reorderable.rememberReorderableLazyListState
 
 /**
  * Einkaufs-Tab des Waren-Moduls (vormals eigener Screen). Nur hier werden die
  * offenen Artikel nach Shop gruppiert; Top-Bar, FAB und der Dialog „Erledigte
  * entfernen" liegen beim umgebenden [de.drazil.foodio.ui.goods.GoodsScreen].
+ * Im [sortMode] lassen sich offene Artikel innerhalb ihres Abschnitts per
+ * Ziehgriff verschieben.
  */
 @Composable
 fun ShoppingTab(
     viewModel: ShoppingViewModel,
     onEditItem: (Long) -> Unit,
+    sortMode: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var pendingDelete by remember { mutableStateOf<ShoppingRowUi?>(null) }
     // Eintrag, dessen Aktions-Sheet (Drei-Punkte-Menü) gerade offen ist.
     var actionsItem by remember { mutableStateOf<ShoppingRowUi?>(null) }
+
+    // Lokale Kopie für den Sortiermodus: Beim Ziehen ordnet sie sich sofort um,
+    // gespeichert wird erst beim Loslassen.
+    var sortGroups by remember { mutableStateOf(state.openGroups) }
+    LaunchedEffect(state.openGroups) { sortGroups = state.openGroups }
+    val listState = rememberLazyListState()
+    val reorderState = rememberReorderableLazyListState(listState) { from, to ->
+        // Kopfzeilen haben String-Keys und sind keine Ziele.
+        val fromId = from.key as? Long
+        val toId = to.key as? Long
+        if (fromId != null && toId != null) sortGroups = sortGroups.moveItem(fromId, toId)
+    }
+    val groups = if (sortMode) sortGroups else state.openGroups
 
     if (state.isEmpty && !state.loading) {
         Box(modifier) {
@@ -69,42 +91,54 @@ fun ShoppingTab(
             )
         }
     } else {
+        // Zeile eines offenen Artikels, im Sortiermodus mit Ziehgriff.
+        val openRow: @Composable LazyItemScope.(ShoppingRowUi, Boolean) -> Unit = { item, showShop ->
+            ReorderableItem(reorderState, key = item.id, enabled = sortMode) { isDragging ->
+                Surface(shadowElevation = if (isDragging) 4.dp else 0.dp) {
+                    ShoppingRow(
+                        item = item,
+                        showShop = showShop,
+                        onToggle = { viewModel.toggleDone(item) },
+                        onEdit = { onEditItem(item.id) },
+                        onShowActions = { actionsItem = item },
+                        dragHandleModifier = if (sortMode) {
+                            Modifier.draggableHandle(
+                                onDragStopped = {
+                                    viewModel.saveSortOrder(sortGroups.sectionOf(item.id).map { it.id })
+                                },
+                            )
+                        } else {
+                            null
+                        },
+                    )
+                }
+            }
+        }
         LazyColumn(
             modifier = modifier,
+            state = listState,
             contentPadding = PaddingValues(bottom = Dimens.ListBottomPadding),
         ) {
             // Offene Artikel nach Shop gruppiert (analog Rezept-Etappen):
             // Artikel ohne Shop zuerst, dann je Shop ein Abschnitt. Innerhalb
             // jeder Gruppe stehen Lebensmittel zuerst; Non-Food-Artikel folgen
             // unter einer eigenen Unterüberschrift.
-            state.openGroups.forEach { group ->
+            groups.forEach { group ->
                 if (group.shopName != null) {
                     item(key = "shop_${group.shopName}") {
                         ShopHeader(group.shopName)
                     }
                 }
                 items(group.foodItems, key = { it.id }) { item ->
-                    ShoppingRow(
-                        item = item,
-                        // Shop steht schon in der Kopfzeile des Abschnitts.
-                        showShop = group.shopName == null,
-                        onToggle = { viewModel.toggleDone(item) },
-                        onEdit = { onEditItem(item.id) },
-                        onShowActions = { actionsItem = item },
-                    )
+                    // Shop steht schon in der Kopfzeile des Abschnitts.
+                    openRow(item, group.shopName == null)
                 }
                 if (group.nonFoodItems.isNotEmpty()) {
                     item(key = "nonfood_${group.shopName}") {
                         NonFoodHeader()
                     }
                     items(group.nonFoodItems, key = { it.id }) { item ->
-                        ShoppingRow(
-                            item = item,
-                            showShop = group.shopName == null,
-                            onToggle = { viewModel.toggleDone(item) },
-                            onEdit = { onEditItem(item.id) },
-                            onShowActions = { actionsItem = item },
-                        )
+                        openRow(item, group.shopName == null)
                     }
                 }
             }
@@ -191,11 +225,13 @@ private fun ShoppingRow(
     onToggle: () -> Unit,
     onEdit: () -> Unit,
     onShowActions: () -> Unit,
+    /** Gesetzt im Sortiermodus: Ziehgriff statt Aktions-Menü, Antippen öffnet nichts. */
+    dragHandleModifier: Modifier? = null,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onEdit)
+            .clickable(enabled = dragHandleModifier == null, onClick = onEdit)
             .padding(horizontal = Dimens.SmallGap, vertical = Dimens.TinyGap),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -251,6 +287,19 @@ private fun ShoppingRow(
             }
         }
         // Alle Aktionen stecken hinter dem Drei-Punkte-Menü (Aktions-Sheet).
-        RowIconButton(painterResource(R.drawable.ic_more_vert), stringResource(R.string.action_more), BrandBlue, onShowActions)
+        if (dragHandleModifier == null) {
+            RowIconButton(painterResource(R.drawable.ic_more_vert), stringResource(R.string.action_more), BrandBlue, onShowActions)
+        } else {
+            Box(
+                modifier = dragHandleModifier.size(Dimens.IconButtonSize),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_drag_handle),
+                    contentDescription = stringResource(R.string.action_drag_item),
+                    tint = BrandBlue,
+                )
+            }
+        }
     }
 }

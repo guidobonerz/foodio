@@ -90,6 +90,11 @@ class ShoppingViewModel(
         repo.deleteItem(itemId)
     }
 
+    /** Speichert die per Drag-and-drop festgelegte Reihenfolge eines Abschnitts. */
+    fun saveSortOrder(orderedIds: List<Long>) = viewModelScope.launch(Dispatchers.IO) {
+        repo.updateSortOrder(orderedIds)
+    }
+
     fun clearDone() = viewModelScope.launch(Dispatchers.IO) {
         repo.clearDone()
     }

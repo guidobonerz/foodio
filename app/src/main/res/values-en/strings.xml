@@ -5,6 +5,8 @@
     <!-- Actions -->
     <string name="action_add_item">Add item</string>
     <string name="action_clear_done">Remove completed</string>
+    <string name="action_sort_list">Sort list</string>
+    <string name="action_drag_item">Drag to reorder</string>
     <string name="action_delete">Delete</string>
     <string name="action_back">Back</string>
     <string name="action_save">Save</string>

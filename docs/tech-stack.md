@@ -9,6 +9,7 @@
 | Datenbank        | **ObjectBox** (NoSQL)             | Aktiv gepflegt, schnelle lokale Objektdatenbank, gute Kotlin-Integration |
 | Serialisierung   | kotlinx.serialization (JSON)      | Für Backup/Import |
 | Bilder laden     | Coil                              | Compose-natives Bild-Loading |
+| Drag-and-drop    | Reorderable (`sh.calvin.reorderable`) | Sortieren in `LazyColumn` inkl. Auto-Scroll |
 | DI (optional)    | Hilt                              | Sauberes Bereitstellen von Repository/DB |
 | Min. SDK         | **36 (Android 16)**               | Auf Wunsch: nur Android 16+ (siehe Hinweis unten) |
 | Target/Compile SDK | 36 (Android 16)                 | Aktuelle Plattform |

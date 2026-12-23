@@ -7,6 +7,7 @@ import de.drazil.foodio.data.model.Shop_
 import io.objectbox.Box
 import io.objectbox.BoxStore
 import io.objectbox.kotlin.boxFor
+import io.objectbox.query.OrderFlags
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -14,7 +15,7 @@ import kotlinx.coroutines.flow.Flow
  * nicht (siehe docs/architecture.md). Liefert reaktive [Flow]s, damit sich
  * die UI automatisch aktualisiert.
  */
-class ShoppingRepository(store: BoxStore) {
+class ShoppingRepository(private val store: BoxStore) {
 
     private val itemBox: Box<ShoppingItem> = store.boxFor()
     private val shopBox: Box<Shop> = store.boxFor()
@@ -24,6 +25,8 @@ class ShoppingRepository(store: BoxStore) {
     fun observeItems(): Flow<List<ShoppingItem>> =
         itemBox.query()
             .order(ShoppingItem_.isDone)
+            // Vor Einführung des Felds gespeicherte Artikel haben null statt 0.
+            .order(ShoppingItem_.sortOrder, OrderFlags.NULLS_ZERO)
             .orderDesc(ShoppingItem_.createdAt)
             .build()
             .asFlow()
@@ -38,9 +41,14 @@ class ShoppingRepository(store: BoxStore) {
 
     fun getItem(id: Long): ShoppingItem? = itemBox.get(id)
 
-    /** Noch nicht abgehakte Artikel (z. B. zum Teilen der Einkaufsliste). */
+    /**
+     * Noch nicht abgehakte Artikel (z. B. zum Teilen der Einkaufsliste), in
+     * umgekehrter Anzeige-Reihenfolge: Das Zielgerät legt sie nacheinander an
+     * und zeigt den neuesten zuerst – so bleibt die Sortierung erhalten.
+     */
     fun getOpenItems(): List<ShoppingItem> =
         itemBox.query(ShoppingItem_.isDone.equal(false))
+            .order(ShoppingItem_.sortOrder, OrderFlags.DESCENDING or OrderFlags.NULLS_ZERO)
             .order(ShoppingItem_.createdAt)
             .build()
             .use { it.find() }
@@ -59,6 +67,13 @@ class ShoppingRepository(store: BoxStore) {
         val item = itemBox.get(itemId) ?: return
         item.isDone = done
         itemBox.put(item)
+    }
+
+    /** Schreibt die manuelle Reihenfolge eines Listen-Abschnitts neu. */
+    fun updateSortOrder(orderedIds: List<Long>) = store.runInTx {
+        val items = orderedIds.mapNotNull { itemBox.get(it) }
+        items.forEachIndexed { index, item -> item.sortOrder = index + 1 }
+        itemBox.put(items)
     }
 
     fun deleteItem(itemId: Long) {

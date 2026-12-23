@@ -71,6 +71,33 @@ fun List<ShoppingRowUi>.toShopGroups(): List<ShopGroupUi> =
         }
         .sortedWith(compareBy({ it.shopName != null }, { it.shopName?.lowercase() }))
 
+/** Der Abschnitt (Lebensmittel oder Non-Food eines Shops), in dem der Artikel steht. */
+fun List<ShopGroupUi>.sectionOf(itemId: Long): List<ShoppingRowUi> =
+    asSequence()
+        .flatMap { sequenceOf(it.foodItems, it.nonFoodItems) }
+        .firstOrNull { section -> section.any { it.id == itemId } }
+        .orEmpty()
+
+/**
+ * Verschiebt einen Artikel an die Stelle eines anderen. Das geht nur innerhalb
+ * desselben Abschnitts – Shop und Non-Food ändert man im Bearbeiten-Panel;
+ * sonst bleibt die Liste unverändert.
+ */
+fun List<ShopGroupUi>.moveItem(fromId: Long, toId: Long): List<ShopGroupUi> =
+    map { group ->
+        group.copy(
+            foodItems = group.foodItems.moved(fromId, toId),
+            nonFoodItems = group.nonFoodItems.moved(fromId, toId),
+        )
+    }
+
+private fun List<ShoppingRowUi>.moved(fromId: Long, toId: Long): List<ShoppingRowUi> {
+    val from = indexOfFirst { it.id == fromId }
+    val to = indexOfFirst { it.id == toId }
+    if (from < 0 || to < 0) return this
+    return toMutableList().apply { add(to, removeAt(from)) }
+}
+
 /** Gesamter Zustand der Einkaufsliste, den die UI rendert. */
 data class ShoppingUiState(
     val openItems: List<ShoppingRowUi> = emptyList(),

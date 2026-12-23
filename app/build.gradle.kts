@@ -134,6 +134,7 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.richeditor.compose)
     implementation(libs.ksoup.entities)
+    implementation(libs.reorderable)
     implementation(libs.zxing.core)
     implementation(libs.zxing.android.embedded)
 
